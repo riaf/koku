@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>koku :: mininal timer</title>
+    <style>
+        /* フォント定義 */
+        @font-face {
+            font-family: 'Digital';
+            src: url('fonts/digi.woff2') format('woff2');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+        /* CSS カスタムプロパティ */
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1a1a1a;
+            --primary-color: #0066cc;
+            --primary-hover: #0052a3;
+            --modal-bg-color: #ffffff;
+            --modal-overlay-bg: rgba(0, 0, 0, 0.5);
+            --control-bg: #f5f5f5;
+            --control-hover: #e8e8e8;
+            --border-color: #e0e0e0;
+            --input-bg: #fafafa;
+            --input-focus-border: #0066cc;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --success-color: #22c55e;
+            --toggle-bg: #e5e5e5;
+            --toggle-active: #0066cc;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #0a0a0a;
+                --text-color: #f0f0f0;
+                --primary-color: #4d94ff;
+                --primary-hover: #3d7fe6;
+                --modal-bg-color: #1a1a1a;
+                --modal-overlay-bg: rgba(0, 0, 0, 0.8);
+                --control-bg: #262626;
+                --control-hover: #333333;
+                --border-color: #333333;
+                --input-bg: #1a1a1a;
+                --input-focus-border: #4d94ff;
+                --shadow-color: rgba(0, 0, 0, 0.3);
+                --success-color: #10b981;
+                --toggle-bg: #333333;
+                --toggle-active: #4d94ff;
+            }
+        }
+
+        body[data-theme="dark"] {
+            --bg-color: #0a0a0a;
+            --text-color: #f0f0f0;
+            --primary-color: #4d94ff;
+            --primary-hover: #3d7fe6;
+            --modal-bg-color: #1a1a1a;
+            --modal-overlay-bg: rgba(0, 0, 0, 0.8);
+            --control-bg: #262626;
+            --control-hover: #333333;
+            --border-color: #333333;
+            --input-bg: #1a1a1a;
+            --input-focus-border: #4d94ff;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --success-color: #10b981;
+            --toggle-bg: #333333;
+            --toggle-active: #4d94ff;
+        }
+
+        body[data-theme="light"] {
+            --bg-color: #ffffff;
+            --text-color: #1a1a1a;
+            --primary-color: #0066cc;
+            --primary-hover: #0052a3;
+            --modal-bg-color: #ffffff;
+            --modal-overlay-bg: rgba(0, 0, 0, 0.5);
+            --control-bg: #f5f5f5;
+            --control-hover: #e8e8e8;
+            --border-color: #e0e0e0;
+            --input-bg: #fafafa;
+            --input-focus-border: #0066cc;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --success-color: #22c55e;
+            --toggle-bg: #e5e5e5;
+            --toggle-active: #0066cc;
+        }
+
+        /* 基本スタイル */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            position: relative;
+        }
+
+        /* テーマスイッチャー */
+        .theme-switcher {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            display: flex;
+            background-color: var(--control-bg);
+            border-radius: 24px;
+            padding: 4px;
+            box-shadow: 0 2px 8px var(--shadow-color);
+            z-index: 100;
+        }
+
+        .theme-btn {
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            color: var(--text-color);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            opacity: 0.6;
+        }
+
+        .theme-btn:hover {
+            opacity: 1;
+        }
+
+        .theme-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            opacity: 1;
+        }
+
+        /* タイマー表示 */
+        #timer-display {
+            font-family: 'SF Mono', Monaco, Consolas, 'Courier New', monospace;
+            font-size: clamp(5rem, 20vw, 16rem);
+            font-weight: 200;
+            letter-spacing: -0.02em;
+            transition: all 0.3s ease;
+            line-height: 1;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+        }
+        
+        #timer-display.font-digital {
+            font-family: 'Digital', monospace;
+            font-weight: normal;
+            letter-spacing: 0.02em;
+            /* 非等幅フォント対策 */
+            font-variant-numeric: tabular-nums;
+            min-width: 100%;
+        }
+        
+        /* 数字ごとの固定幅コンテナ */
+        .timer-digit {
+            display: inline-block;
+            text-align: center;
+            min-width: 0.6em;
+        }
+        
+        .timer-separator {
+            display: inline-block;
+            text-align: center;
+            min-width: 0.3em;
+        }
+        
+        #timer-display.font-digital .timer-digit {
+            min-width: 0.7em;
+        }
+        
+        #timer-display.font-digital .timer-ms-digit {
+            min-width: 0.6em;
+        }
+        
+        .timer-main {
+            font-size: 1em;
+        }
+        
+        .timer-ms {
+            font-size: 0.5em;
+            opacity: 0.7;
+            font-weight: 300;
+            margin-left: 0.05em;
+            display: inline-flex;
+            min-width: 1.5em;
+        }
+        
+        #timer-display.font-digital .timer-ms {
+            font-size: 0.4em;
+            vertical-align: baseline;
+            min-width: 2em;
+        }
+        
+        .timer-ms-dot {
+            display: inline-block;
+            min-width: 0.3em;
+            text-align: center;
+        }
+        
+        .timer-ms-digit {
+            display: inline-block;
+            min-width: 0.5em;
+            text-align: center;
+        }
+
+        #timer-display.pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        #timer-display.complete {
+            color: var(--success-color);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* コントロールボタン */
+        .controls {
+            margin-top: 3rem;
+            display: flex;
+            gap: 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .controls.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .control-btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            border: none;
+            background-color: var(--control-bg);
+            color: var(--text-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+
+        .control-btn:hover {
+            background-color: var(--control-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .control-btn.primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .control-btn.primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* コントロールボタングループ */
+        .control-buttons {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        /* 共通アイコンボタンスタイル */
+        .icon-btn {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--control-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .icon-btn:hover {
+            background-color: var(--control-hover);
+            transform: scale(1.1);
+        }
+        
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* プライマリボタン */
+        .icon-btn.primary {
+            background-color: var(--primary-color);
+            color: white;
+            width: 4rem;
+            height: 4rem;
+            font-size: 1.8rem;
+        }
+        
+        .icon-btn.primary:hover {
+            background-color: var(--primary-hover);
+        }
+        
+        /* 設定ボタン特有のホバー効果 */
+        #settings-btn:hover {
+            transform: scale(1.1) rotate(45deg);
+        }
+        
+        /* リセットボタン */
+        #reset-btn {
+            display: none;
+        }
+        
+        #reset-btn.visible {
+            display: flex;
+        }
+
+        /* モーダル */
+        #settings-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-overlay-bg);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        #settings-modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: var(--modal-bg-color);
+            padding: 2.5rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 420px;
+            animation: slideUp 0.3s ease;
+            position: relative;
+            box-shadow: 0 20px 40px var(--shadow-color);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            width: 2.5rem;
+            height: 2.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: var(--control-bg);
+            border: none;
+            color: var(--text-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background-color: var(--control-hover);
+            transform: rotate(90deg);
+        }
+
+        /* フォームグループ */
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        /* 時間入力 */
+        .time-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .time-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .time-input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.5rem;
+            font-weight: 500;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .time-input-group span {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.6;
+            font-weight: 500;
+        }
+
+        /* スイッチトグル */
+        .switch-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background-color: var(--control-bg);
+            border-radius: 12px;
+            transition: background-color 0.2s ease;
+        }
+
+        .switch-group:hover {
+            background-color: var(--control-hover);
+        }
+
+        .switch {
+            position: relative;
+            width: 48px;
+            height: 28px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--toggle-bg);
+            transition: all 0.3s ease;
+            border-radius: 28px;
+        }
+
+        .switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        input:checked + .switch-slider {
+            background-color: var(--toggle-active);
+        }
+
+        input:checked + .switch-slider:before {
+            transform: translateX(20px);
+        }
+
+        /* セレクトボックス */
+        .select-wrapper {
+            position: relative;
+        }
+
+        select {
+            width: 100%;
+            padding: 1rem 2.5rem 1rem 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            appearance: none;
+            transition: all 0.2s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .select-wrapper::after {
+            content: "▼";
+            position: absolute;
+            top: 50%;
+            right: 1rem;
+            transform: translateY(-50%);
+            pointer-events: none;
+            font-size: 0.8rem;
+            color: var(--text-color);
+            opacity: 0.6;
+        }
+
+        /* 保存ボタン */
+        .save-btn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+        }
+
+        .save-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 102, 204, 0.4);
+        }
+
+        .save-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 非表示コントロール */
+        .controls {
+            display: none;
+        }
+
+        /* フッター */
+        .footer {
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            opacity: 0.5;
+            transition: opacity 0.2s ease;
+            z-index: 50;
+        }
+        
+        .footer:hover {
+            opacity: 0.8;
+        }
+        
+        .footer a {
+            color: var(--text-color);
+            text-decoration: none;
+            transition: opacity 0.2s ease;
+        }
+        
+        .footer a:hover {
+            opacity: 0.7;
+        }
+
+        /* レスポンシブ調整 */
+        @media (max-width: 480px) {
+            .theme-switcher {
+                top: 1rem;
+                right: 1rem;
+            }
+            
+            .theme-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+            
+            #timer-display {
+                font-size: clamp(3.5rem, 18vw, 10rem);
+            }
+            
+            .timer-ms {
+                font-size: 0.4em;
+            }
+            
+            .footer {
+                font-size: 0.7rem;
+                bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- テーマスイッチャー -->
+    <div class="theme-switcher">
+        <button class="theme-btn" data-theme="light">☀️</button>
+        <button class="theme-btn active" data-theme="system">⚙️</button>
+        <button class="theme-btn" data-theme="dark">🌙</button>
+    </div>
+
+    <!-- タイマー表示 -->
+    <div id="timer-display">0:00:00</div>
+
+    <!-- コントロールボタングループ -->
+    <div class="control-buttons">
+        <button class="icon-btn" id="reset-btn" title="リセット">↺</button>
+        <button class="icon-btn primary" id="start-btn" title="スタート">▶</button>
+        <button class="icon-btn" id="settings-btn" title="設定">⚙</button>
+    </div>
+    
+    <!-- 非表示コントロール（互換性のため） -->
+    <div class="controls" id="controls">
+        <button class="control-btn" id="pause-btn">一時停止</button>
+    </div>
+    <div class="initial-setup" id="initial-setup" style="display: none;"></div>
+
+    <!-- 設定モーダル -->
+    <div id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">タイマー設定</h2>
+                <button class="close-btn" id="close-modal">×</button>
+            </div>
+
+            <!-- 時間設定 -->
+            <div class="form-group">
+                <label class="form-label">時間設定</label>
+                <div class="time-inputs">
+                    <div class="time-input-group">
+                        <div class="time-input-wrapper">
+                            <input type="number" id="hours-input" min="0" max="99" value="0">
+                        </div>
+                        <span>時間</span>
+                    </div>
+                    <div class="time-input-group">
+                        <div class="time-input-wrapper">
+                            <input type="number" id="minutes-input" min="0" max="99" value="5">
+                        </div>
+                        <span>分</span>
+                    </div>
+                    <div class="time-input-group">
+                        <div class="time-input-wrapper">
+                            <input type="number" id="seconds-input" min="0" max="99" value="0">
+                        </div>
+                        <span>秒</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- アニメーション設定 -->
+            <div class="form-group">
+                <div class="switch-group">
+                    <label for="animation-checkbox">完了時のアニメーション</label>
+                    <label class="switch">
+                        <input type="checkbox" id="animation-checkbox" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- サウンド設定 -->
+            <div class="form-group">
+                <label class="form-label" for="sound-select">通知サウンド</label>
+                <div class="select-wrapper">
+                    <select id="sound-select">
+                        <option value="none">なし</option>
+                        <option value="digital" selected>電子音</option>
+                        <option value="bell">ベル</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- フォント設定 -->
+            <div class="form-group">
+                <label class="form-label" for="font-select">表示フォント</label>
+                <div class="select-wrapper">
+                    <select id="font-select">
+                        <option value="monospace" selected>モノスペース</option>
+                        <option value="digital">デジタル</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="save-btn" id="save-settings">設定を保存</button>
+        </div>
+    </div>
+    
+    <!-- フッター -->
+    <div class="footer">
+        Powered by <a href="https://allaction.co.jp/" target="_blank" rel="noopener noreferrer">Kushiro All Action Inc.</a>
+    </div>
+
+    <script src="timer.js"></script>
+</body>
+</html>

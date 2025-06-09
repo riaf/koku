@@ -1,0 +1,534 @@
+type TimerState = 'idle' | 'running' | 'paused';
+type Theme = 'system' | 'light' | 'dark';
+type SoundPreset = 'none' | 'digital' | 'bell';
+type FontPreset = 'monospace' | 'digital';
+
+interface TimerSettings {
+    hours: number;
+    minutes: number;
+    seconds: number;
+    enableAnimation: boolean;
+    soundPreset: SoundPreset;
+    theme: Theme;
+    fontPreset: FontPreset;
+}
+
+class TimerApp {
+    private state: TimerState = 'idle';
+    private totalMilliseconds: number = 0;
+    private remainingMilliseconds: number = 0;
+    private startTime: number = 0;
+    private pausedTime: number = 0;
+    private animationId: number | null = null;
+    private audioContext: AudioContext | null = null;
+    
+    // DOM要素
+    private timerDisplay: HTMLElement;
+    private initialSetup: HTMLElement;
+    private controls: HTMLElement;
+    private startBtn: HTMLButtonElement;
+    private pauseBtn: HTMLButtonElement;
+    private resetBtn: HTMLButtonElement;
+    private controlButtons: HTMLElement;
+    private settingsBtn: HTMLButtonElement;
+    private settingsModal: HTMLElement;
+    private closeModalBtn: HTMLButtonElement;
+    private saveSettingsBtn: HTMLButtonElement;
+    private hoursInput: HTMLInputElement;
+    private minutesInput: HTMLInputElement;
+    private secondsInput: HTMLInputElement;
+    private animationCheckbox: HTMLInputElement;
+    private soundSelect: HTMLSelectElement;
+    private fontSelect: HTMLSelectElement;
+    private themeRadios: NodeListOf<HTMLInputElement>;
+    private themeButtons: NodeListOf<HTMLButtonElement>;
+
+    constructor() {
+        // DOM要素の取得
+        this.timerDisplay = document.getElementById('timer-display') as HTMLElement;
+        this.initialSetup = document.getElementById('initial-setup') as HTMLElement;
+        this.controls = document.getElementById('controls') as HTMLElement;
+        this.startBtn = document.getElementById('start-btn') as HTMLButtonElement;
+        this.pauseBtn = document.getElementById('pause-btn') as HTMLButtonElement;
+        this.resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
+        this.settingsBtn = document.getElementById('settings-btn') as HTMLButtonElement;
+        this.controlButtons = document.querySelector('.control-buttons') as HTMLElement;
+        this.settingsModal = document.getElementById('settings-modal') as HTMLElement;
+        this.closeModalBtn = document.getElementById('close-modal') as HTMLButtonElement;
+        this.saveSettingsBtn = document.getElementById('save-settings') as HTMLButtonElement;
+        this.hoursInput = document.getElementById('hours-input') as HTMLInputElement;
+        this.minutesInput = document.getElementById('minutes-input') as HTMLInputElement;
+        this.secondsInput = document.getElementById('seconds-input') as HTMLInputElement;
+        this.animationCheckbox = document.getElementById('animation-checkbox') as HTMLInputElement;
+        this.soundSelect = document.getElementById('sound-select') as HTMLSelectElement;
+        this.fontSelect = document.getElementById('font-select') as HTMLSelectElement;
+        this.themeRadios = document.querySelectorAll('input[name="theme"]') as NodeListOf<HTMLInputElement>;
+        this.themeButtons = document.querySelectorAll('.theme-btn') as NodeListOf<HTMLButtonElement>;
+
+        this.init();
+    }
+
+    private init(): void {
+        // 設定の読み込み
+        this.loadSettings();
+        
+        // テーマの初期化
+        this.initTheme();
+        
+        // イベントリスナーの設定
+        this.startBtn.addEventListener('click', () => {
+            if (this.state === 'idle') {
+                this.start();
+            } else {
+                this.togglePause();
+            }
+        });
+        this.resetBtn.addEventListener('click', () => this.reset());
+        this.settingsBtn.addEventListener('click', () => this.openSettings());
+        this.closeModalBtn.addEventListener('click', () => this.closeSettings());
+        this.saveSettingsBtn.addEventListener('click', () => this.saveSettings());
+        
+        // モーダルの外側クリックで閉じる
+        this.settingsModal.addEventListener('click', (e) => {
+            if (e.target === this.settingsModal) {
+                this.closeSettings();
+            }
+        });
+        
+        // Escapeキーでモーダルを閉じる
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.settingsModal.classList.contains('show')) {
+                this.closeSettings();
+            }
+        });
+        
+        // システムテーマの変更を監視
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            const selectedTheme = this.getSelectedTheme();
+            if (selectedTheme === 'system') {
+                this.applyTheme('system');
+            }
+        });
+        
+        // テーマボタンのイベントリスナー
+        this.themeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const theme = btn.getAttribute('data-theme') as Theme;
+                this.applyTheme(theme);
+                this.updateThemeButtons(theme);
+                // ラジオボタンも同期
+                this.syncThemeRadio(theme);
+                // 設定を保存
+                const settings = this.getCurrentSettings();
+                localStorage.setItem('timerSettings', JSON.stringify(settings));
+            });
+        });
+        
+        // 時間入力の変更を監視
+        [this.hoursInput, this.minutesInput, this.secondsInput].forEach(input => {
+            input.addEventListener('change', () => this.updateDisplay());
+        });
+        
+        // フォント変更の監視
+        this.fontSelect.addEventListener('change', () => {
+            this.applyFont(this.fontSelect.value as FontPreset);
+        });
+        
+        // タイマー表示の初期化
+        this.updateDisplay();
+        this.updateButtonStates();
+    }
+
+    private loadSettings(): void {
+        const saved = localStorage.getItem('timerSettings');
+        if (saved) {
+            const settings: TimerSettings = JSON.parse(saved);
+            this.hoursInput.value = settings.hours.toString();
+            this.minutesInput.value = settings.minutes.toString();
+            this.secondsInput.value = settings.seconds.toString();
+            this.animationCheckbox.checked = settings.enableAnimation;
+            this.soundSelect.value = settings.soundPreset;
+            this.fontSelect.value = settings.fontPreset || 'monospace';
+            
+            const themeRadio = Array.from(this.themeRadios).find(radio => radio.value === settings.theme);
+            if (themeRadio) {
+                themeRadio.checked = true;
+            }
+            
+            this.updateThemeButtons(settings.theme);
+            this.applyFont(settings.fontPreset || 'monospace');
+        }
+    }
+
+    private saveSettings(): void {
+        const settings = this.getCurrentSettings();
+        localStorage.setItem('timerSettings', JSON.stringify(settings));
+        this.applyTheme(settings.theme);
+        this.updateThemeButtons(settings.theme);
+        this.applyFont(settings.fontPreset);
+        this.updateDisplay();
+        this.closeSettings();
+    }
+
+    private getSelectedTheme(): Theme {
+        const selected = Array.from(this.themeRadios).find(radio => radio.checked);
+        return (selected?.value as Theme) || 'system';
+    }
+    
+    private getCurrentTheme(): Theme {
+        // 現在アクティブなテーマボタンから取得
+        const activeBtn = Array.from(this.themeButtons).find(btn => btn.classList.contains('active'));
+        return (activeBtn?.getAttribute('data-theme') as Theme) || 'system';
+    }
+
+    private initTheme(): void {
+        const settings = localStorage.getItem('timerSettings');
+        if (settings) {
+            const parsed = JSON.parse(settings);
+            const theme = parsed.theme || 'system';
+            const font = parsed.fontPreset || 'monospace';
+            this.applyTheme(theme);
+            this.updateThemeButtons(theme);
+            this.applyFont(font);
+        } else {
+            this.applyTheme('system');
+            this.updateThemeButtons('system');
+            this.applyFont('monospace');
+        }
+    }
+    
+    private updateThemeButtons(activeTheme: Theme): void {
+        this.themeButtons.forEach(btn => {
+            const theme = btn.getAttribute('data-theme');
+            if (theme === activeTheme) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+    
+    private getCurrentSettings(): TimerSettings {
+        return {
+            hours: parseInt(this.hoursInput.value) || 0,
+            minutes: parseInt(this.minutesInput.value) || 0,
+            seconds: parseInt(this.secondsInput.value) || 0,
+            enableAnimation: this.animationCheckbox.checked,
+            soundPreset: this.soundSelect.value as SoundPreset,
+            theme: this.getCurrentTheme(),
+            fontPreset: this.fontSelect.value as FontPreset
+        };
+    }
+
+    private applyTheme(theme: Theme): void {
+        const body = document.body;
+        
+        if (theme === 'system') {
+            body.removeAttribute('data-theme');
+        } else {
+            body.setAttribute('data-theme', theme);
+        }
+    }
+    
+    private applyFont(font: FontPreset): void {
+        if (font === 'digital') {
+            this.timerDisplay.classList.add('font-digital');
+        } else {
+            this.timerDisplay.classList.remove('font-digital');
+        }
+    }
+
+    private openSettings(): void {
+        this.settingsModal.classList.add('show');
+    }
+
+    private closeSettings(): void {
+        this.settingsModal.classList.remove('show');
+    }
+
+    private start(): void {
+        if (this.state === 'idle') {
+            // 時間設定を取得
+            const hours = parseInt(this.hoursInput.value) || 0;
+            const minutes = parseInt(this.minutesInput.value) || 0;
+            const seconds = parseInt(this.secondsInput.value) || 0;
+            
+            this.totalMilliseconds = (hours * 3600 + minutes * 60 + seconds) * 1000;
+            
+            if (this.totalMilliseconds === 0) {
+                alert('時間を設定してください');
+                this.openSettings();
+                return;
+            }
+            
+            this.remainingMilliseconds = this.totalMilliseconds;
+            this.startTime = performance.now();
+            this.state = 'running';
+            
+            // UI更新
+            this.updateButtonStates();
+            
+            // AudioContextの初期化（初回のみ）
+            if (!this.audioContext) {
+                this.audioContext = new AudioContext();
+                if (this.audioContext.state === 'suspended') {
+                    this.audioContext.resume();
+                }
+            }
+            
+            // アニメーション開始
+            this.animate();
+        }
+    }
+
+    private togglePause(): void {
+        if (this.state === 'running') {
+            this.state = 'paused';
+            this.pausedTime = performance.now();
+            
+            if (this.animationId !== null) {
+                cancelAnimationFrame(this.animationId);
+                this.animationId = null;
+            }
+            
+            this.updateButtonStates();
+        } else if (this.state === 'paused') {
+            this.state = 'running';
+            const pauseDuration = performance.now() - this.pausedTime;
+            this.startTime += pauseDuration;
+            
+            this.updateButtonStates();
+            this.animate();
+        }
+    }
+
+    private reset(): void {
+        this.state = 'idle';
+        this.remainingMilliseconds = 0;
+        
+        if (this.animationId !== null) {
+            cancelAnimationFrame(this.animationId);
+            this.animationId = null;
+        }
+        
+        // UI更新
+        this.updateButtonStates();
+        this.timerDisplay.classList.remove('pulse');
+        
+        this.updateDisplay();
+    }
+
+    private animate(): void {
+        const now = performance.now();
+        const elapsed = now - this.startTime;
+        this.remainingMilliseconds = Math.max(0, this.totalMilliseconds - elapsed);
+        
+        this.updateDisplay();
+        
+        if (this.remainingMilliseconds > 0) {
+            this.animationId = requestAnimationFrame(() => this.animate());
+        } else {
+            // タイマー終了
+            this.onTimerComplete();
+        }
+    }
+
+    private updateDisplay(): void {
+        let totalSeconds: number;
+        let showMilliseconds = false;
+        
+        if (this.state === 'idle') {
+            // アイドル時は設定値を表示
+            const hours = parseInt(this.hoursInput.value) || 0;
+            const minutes = parseInt(this.minutesInput.value) || 0;
+            const seconds = parseInt(this.secondsInput.value) || 0;
+            totalSeconds = hours * 3600 + minutes * 60 + seconds;
+        } else {
+            // 実行中は残り時間を表示
+            totalSeconds = Math.ceil(this.remainingMilliseconds / 1000);
+            showMilliseconds = true;
+        }
+        
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        const milliseconds = Math.floor((this.remainingMilliseconds % 1000) / 10);
+        
+        let mainText = '';
+        let msText = '';
+        
+        // 動的にフォーマットを決定
+        if (hours > 0) {
+            // 1時間以上の場合
+            mainText = `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            this.timerDisplay.style.fontSize = 'clamp(4rem, 15vw, 12rem)';
+        } else if (minutes > 0) {
+            // 1分以上1時間未満の場合
+            mainText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            this.timerDisplay.style.fontSize = 'clamp(5rem, 20vw, 16rem)';
+        } else {
+            // 1分未満の場合
+            mainText = seconds.toString();
+            this.timerDisplay.style.fontSize = 'clamp(6rem, 25vw, 20rem)';
+        }
+        
+        // ミリ秒を追加（実行中のみ）
+        if (showMilliseconds && this.state !== 'idle') {
+            msText = `.${milliseconds.toString().padStart(2, '0')}`;
+        }
+        
+        // デジタルフォントの場合は各文字を固定幅コンテナに入れる
+        const isDigitalFont = this.timerDisplay.classList.contains('font-digital');
+        
+        if (isDigitalFont) {
+            // 数字を一文字ずつ分割して固定幅コンテナに入れる
+            const formattedMain = this.formatForDigitalFont(mainText);
+            const formattedMs = msText ? this.formatMillisecondsForDigitalFont(msText) : '';
+            if (formattedMs) {
+                this.timerDisplay.innerHTML = `<span class="timer-main">${formattedMain}</span><span class="timer-ms">${formattedMs}</span>`;
+            } else {
+                this.timerDisplay.innerHTML = `<span class="timer-main">${formattedMain}</span>`;
+            }
+        } else {
+            // 通常の等幅フォント
+            if (msText) {
+                this.timerDisplay.innerHTML = `<span class="timer-main">${mainText}</span><span class="timer-ms">${msText}</span>`;
+            } else {
+                this.timerDisplay.innerHTML = `<span class="timer-main">${mainText}</span>`;
+            }
+        }
+    }
+
+    private onTimerComplete(): void {
+        this.state = 'idle';
+        
+        // アニメーション
+        if (this.animationCheckbox.checked) {
+            this.timerDisplay.classList.add('pulse');
+            setTimeout(() => {
+                this.timerDisplay.classList.remove('pulse');
+            }, 500);
+        }
+        
+        // サウンド再生
+        this.playSound();
+        
+        // UI更新
+        setTimeout(() => {
+            this.updateButtonStates();
+        }, 1000);
+    }
+
+    private playSound(): void {
+        if (!this.audioContext || this.soundSelect.value === 'none') return;
+        
+        const ctx = this.audioContext;
+        const now = ctx.currentTime;
+        
+        switch (this.soundSelect.value) {
+            case 'digital':
+                this.playDigitalSound(ctx, now);
+                break;
+            case 'bell':
+                this.playBellSound(ctx, now);
+                break;
+        }
+    }
+
+    private playDigitalSound(ctx: AudioContext, startTime: number): void {
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+        
+        oscillator.type = 'square';
+        oscillator.frequency.setValueAtTime(800, startTime);
+        
+        gainNode.gain.setValueAtTime(0.3, startTime);
+        
+        // ピピッという音
+        for (let i = 0; i < 3; i++) {
+            const time = startTime + i * 0.15;
+            gainNode.gain.setValueAtTime(0.3, time);
+            gainNode.gain.setValueAtTime(0, time + 0.1);
+        }
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        
+        oscillator.start(startTime);
+        oscillator.stop(startTime + 0.5);
+    }
+
+    private playBellSound(ctx: AudioContext, startTime: number): void {
+        const frequencies = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        
+        frequencies.forEach((freq, index) => {
+            const oscillator = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(freq, startTime);
+            
+            const startGain = 0.15 / (index + 1);
+            gainNode.gain.setValueAtTime(startGain, startTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + 2);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            
+            oscillator.start(startTime + index * 0.05);
+            oscillator.stop(startTime + 2);
+        });
+    }
+    
+    private formatForDigitalFont(text: string): string {
+        // 文字を一つずつ分割して、数字とコロンを区別
+        return text.split('').map(char => {
+            if (char === ':') {
+                return `<span class="timer-separator">${char}</span>`;
+            } else {
+                return `<span class="timer-digit">${char}</span>`;
+            }
+        }).join('');
+    }
+    
+    private formatMillisecondsForDigitalFont(text: string): string {
+        // ミリ秒部分も文字ごとに固定幅コンテナに入れる
+        return text.split('').map(char => {
+            if (char === '.') {
+                return `<span class="timer-ms-dot">${char}</span>`;
+            } else {
+                return `<span class="timer-ms-digit">${char}</span>`;
+            }
+        }).join('');
+    }
+    
+    private updateButtonStates(): void {
+        if (this.state === 'idle') {
+            // アイドル状態: スタートボタンのみ表示
+            this.startBtn.innerHTML = '▶';
+            this.startBtn.title = 'スタート';
+            this.resetBtn.classList.remove('visible');
+        } else if (this.state === 'running') {
+            // 実行中: 一時停止ボタンとリセットボタンを表示
+            this.startBtn.innerHTML = '⏸';
+            this.startBtn.title = '一時停止';
+            this.resetBtn.classList.add('visible');
+        } else if (this.state === 'paused') {
+            // 一時停止中: 再開ボタンとリセットボタンを表示
+            this.startBtn.innerHTML = '▶';
+            this.startBtn.title = '再開';
+            this.resetBtn.classList.add('visible');
+        }
+    }
+    
+    private syncThemeRadio(theme: Theme): void {
+        // テーマボタンの変更をラジオボタンに同期
+        const themeRadio = Array.from(this.themeRadios).find(radio => radio.value === theme);
+        if (themeRadio) {
+            themeRadio.checked = true;
+        }
+    }
+}
+
+// アプリケーションの初期化
+new TimerApp();

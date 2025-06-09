@@ -21,6 +21,7 @@ class TimerApp {
     private pausedTime: number = 0;
     private animationId: number | null = null;
     private audioContext: AudioContext | null = null;
+    private soundIntervalId: number | null = null;
     
     // DOM要素
     private timerDisplay: HTMLElement;
@@ -265,6 +266,9 @@ class TimerApp {
             this.startTime = performance.now();
             this.state = 'running';
             
+            // サウンド停止（タイマー再開始時）
+            this.stopRepeatSound();
+            
             // UI更新
             this.updateButtonStates();
             
@@ -311,6 +315,9 @@ class TimerApp {
             this.animationId = null;
         }
         
+        // サウンド停止
+        this.stopRepeatSound();
+        
         // UI更新
         this.updateButtonStates();
         this.timerDisplay.classList.remove('pulse');
@@ -334,25 +341,27 @@ class TimerApp {
     }
 
     private updateDisplay(): void {
-        let totalSeconds: number;
+        let hours: number;
+        let minutes: number;
+        let seconds: number;
+        let milliseconds: number;
         let showMilliseconds = false;
         
         if (this.state === 'idle') {
             // アイドル時は設定値を表示
-            const hours = parseInt(this.hoursInput.value) || 0;
-            const minutes = parseInt(this.minutesInput.value) || 0;
-            const seconds = parseInt(this.secondsInput.value) || 0;
-            totalSeconds = hours * 3600 + minutes * 60 + seconds;
+            hours = parseInt(this.hoursInput.value) || 0;
+            minutes = parseInt(this.minutesInput.value) || 0;
+            seconds = parseInt(this.secondsInput.value) || 0;
+            milliseconds = 0;
         } else {
             // 実行中は残り時間を表示
-            totalSeconds = Math.ceil(this.remainingMilliseconds / 1000);
+            const totalSeconds = this.remainingMilliseconds / 1000;
+            hours = Math.floor(totalSeconds / 3600);
+            minutes = Math.floor((totalSeconds % 3600) / 60);
+            seconds = Math.floor(totalSeconds % 60);
+            milliseconds = Math.floor((this.remainingMilliseconds % 1000) / 10);
             showMilliseconds = true;
         }
-        
-        const hours = Math.floor(totalSeconds / 3600);
-        const minutes = Math.floor((totalSeconds % 3600) / 60);
-        const seconds = totalSeconds % 60;
-        const milliseconds = Math.floor((this.remainingMilliseconds % 1000) / 10);
         
         let mainText = '';
         let msText = '';
@@ -410,13 +419,11 @@ class TimerApp {
             }, 500);
         }
         
-        // サウンド再生
-        this.playSound();
+        // サウンド繰り返し再生開始
+        this.startRepeatSound();
         
-        // UI更新
-        setTimeout(() => {
-            this.updateButtonStates();
-        }, 1000);
+        // UI更新（サウンド開始後に即座に更新）
+        this.updateButtonStates();
     }
 
     private playSound(): void {
@@ -480,6 +487,28 @@ class TimerApp {
         });
     }
     
+    private startRepeatSound(): void {
+        // 既に再生中なら停止
+        this.stopRepeatSound();
+        
+        // 即座に最初の音を再生
+        this.playSound();
+        
+        // 2秒間隔で繰り返し再生
+        this.soundIntervalId = window.setInterval(() => {
+            this.playSound();
+        }, 2000);
+    }
+    
+    private stopRepeatSound(): void {
+        if (this.soundIntervalId !== null) {
+            clearInterval(this.soundIntervalId);
+            this.soundIntervalId = null;
+            // サウンド停止後にボタン状態を更新
+            this.updateButtonStates();
+        }
+    }
+    
     private formatForDigitalFont(text: string): string {
         // 文字を一つずつ分割して、数字とコロンを区別
         return text.split('').map(char => {
@@ -504,10 +533,16 @@ class TimerApp {
     
     private updateButtonStates(): void {
         if (this.state === 'idle') {
-            // アイドル状態: スタートボタンのみ表示
+            // アイドル状態
             this.startBtn.innerHTML = '▶';
             this.startBtn.title = 'スタート';
-            this.resetBtn.classList.remove('visible');
+            
+            // サウンド再生中の場合はリセットボタンを表示
+            if (this.soundIntervalId !== null) {
+                this.resetBtn.classList.add('visible');
+            } else {
+                this.resetBtn.classList.remove('visible');
+            }
         } else if (this.state === 'running') {
             // 実行中: 一時停止ボタンとリセットボタンを表示
             this.startBtn.innerHTML = '⏸';

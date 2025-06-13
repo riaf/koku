@@ -32,6 +32,15 @@ if (fs.existsSync(fontSource)) {
     console.log(`  - Font: ${fontDest}`);
 }
 
+// スクリーンショットファイルのコピー
+const screenshotSource = path.join(__dirname, '..', 'src', 'screenshot.png');
+const screenshotDest = path.join(distDir, 'screenshot.png');
+
+if (fs.existsSync(screenshotSource)) {
+    fs.copyFileSync(screenshotSource, screenshotDest);
+    console.log(`  - Screenshot: ${screenshotDest}`);
+}
+
 // TypeScriptがコンパイルした timer.js ファイルの確認
 const jsSource = path.join(distDir, 'timer.js');
 if (fs.existsSync(jsSource)) {

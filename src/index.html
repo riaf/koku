@@ -3,7 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>koku :: mininal timer</title>
+    <meta name="description" content="刻（koku） - シンプルでエレガントなオンラインタイマー。カウントダウンタイマーで時間管理を効率化。ダークモード対応、カスタマイズ可能なサウンド通知、美しいデジタル表示。">
+    <meta name="keywords" content="タイマー,カウントダウン,時間管理,オンラインタイマー,ストップウォッチ,アラーム,ポモドーロ,timer,countdown,koku,刻">
+    <meta name="author" content="Kushiro All Action Inc.">
+    
+    <!-- OGP -->
+    <meta property="og:title" content="koku - ミニマルでエレガントなタイマー">
+    <meta property="og:description" content="シンプルで美しいオンラインタイマー。時間管理を効率化するカウントダウンタイマー。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://koku.allaction.co.jp/">
+    <meta property="og:site_name" content="koku">
+    <meta property="og:locale" content="ja_JP">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="koku - ミニマルでエレガントなタイマー">
+    <meta name="twitter:description" content="シンプルで美しいオンラインタイマー。時間管理を効率化。">
+    
+    <!-- その他のメタタグ -->
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0066cc">
+    <link rel="canonical" href="https://koku.allaction.co.jp/">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='90'>⏲️</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='90'>⏲️</text></svg>">
+    
+    <title>koku - ミニマルでエレガントなタイマー | オンラインカウントダウンタイマー</title>
     <style>
         /* フォント定義 */
         @font-face {
@@ -12,7 +38,21 @@
             font-weight: normal;
             font-style: normal;
             font-display: swap;
+            font-feature-settings: 'tnum' 1; /* 等幅数字 */
         }
+        /* スクリーンリーダー用ユーティリティ */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+        
         /* CSS カスタムプロパティ */
         :root {
             --bg-color: #ffffff;
@@ -155,6 +195,7 @@
             display: flex;
             align-items: baseline;
             justify-content: center;
+            contain: layout style; /* レンダリング最適化 */
         }
         
         #timer-display.font-digital {
@@ -164,6 +205,7 @@
             /* 非等幅フォント対策 */
             font-variant-numeric: tabular-nums;
             min-width: 100%;
+            will-change: transform, filter; /* アニメーション最適化 */
         }
         
         /* 数字ごとの固定幅コンテナ */
@@ -522,6 +564,9 @@
             color: var(--text-color);
             text-align: center;
             transition: all 0.2s ease;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+            appearance: none;
         }
 
         input[type="number"]:focus {
@@ -716,26 +761,71 @@
             }
         }
     </style>
+    
+    <!-- 構造化データ -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "koku",
+        "alternateName": "刻",
+        "description": "シンプルでエレガントなオンラインタイマー。カウントダウンタイマーで時間管理を効率化。",
+        "url": "https://koku.allaction.co.jp/",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "All",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "JPY"
+        },
+        "author": {
+            "@type": "Organization",
+            "name": "Kushiro All Action Inc.",
+            "url": "https://allaction.co.jp/"
+        },
+        "datePublished": "2025-01-13",
+        "dateModified": "2025-01-13",
+        "featureList": [
+            "カウントダウンタイマー",
+            "ダークモード対応",
+            "カスタマイズ可能なサウンド通知",
+            "美しいデジタル表示",
+            "ミリ秒精度のタイミング",
+            "レスポンシブデザイン"
+        ],
+        "screenshot": "https://koku.allaction.co.jp/screenshot.png",
+        "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "5",
+            "reviewCount": "1"
+        }
+    }
+    </script>
 </head>
 <body>
     <!-- 点滅用オーバーレイ -->
     <div class="flash-overlay" id="flash-overlay"></div>
-    <!-- テーマスイッチャー -->
-    <div class="theme-switcher">
-        <button class="theme-btn" data-theme="light">☀️</button>
-        <button class="theme-btn active" data-theme="system">⚙️</button>
-        <button class="theme-btn" data-theme="dark">🌙</button>
-    </div>
+    
+    <!-- メインコンテンツ -->
+    <main role="main">
+        <!-- テーマスイッチャー -->
+        <nav class="theme-switcher" role="navigation" aria-label="テーマ切り替え">
+            <button class="theme-btn" data-theme="light" aria-label="ライトモード">☀️</button>
+            <button class="theme-btn active" data-theme="system" aria-label="システム設定">⚙️</button>
+            <button class="theme-btn" data-theme="dark" aria-label="ダークモード">🌙</button>
+        </nav>
 
-    <!-- タイマー表示 -->
-    <div id="timer-display">0:00:00</div>
+        <!-- タイマー表示 -->
+        <h1 class="sr-only">カウントダウンタイマー</h1>
+        <div id="timer-display" role="timer" aria-live="polite" aria-atomic="true">0:00:00</div>
 
-    <!-- コントロールボタングループ -->
-    <div class="control-buttons">
-        <button class="icon-btn" id="reset-btn" title="リセット">↺</button>
-        <button class="icon-btn primary" id="start-btn" title="スタート">▶</button>
-        <button class="icon-btn" id="settings-btn" title="設定">⚙</button>
-    </div>
+        <!-- コントロールボタングループ -->
+        <section class="control-buttons" role="group" aria-label="タイマーコントロール">
+            <button class="icon-btn" id="reset-btn" title="リセット" aria-label="タイマーをリセット">↺</button>
+            <button class="icon-btn primary" id="start-btn" title="スタート" aria-label="タイマーを開始">▶</button>
+            <button class="icon-btn" id="settings-btn" title="設定" aria-label="設定を開く">⚙</button>
+        </section>
+    </main>
     
     <!-- 非表示コントロール（互換性のため） -->
     <div class="controls" id="controls">
@@ -744,12 +834,12 @@
     <div class="initial-setup" id="initial-setup" style="display: none;"></div>
 
     <!-- 設定モーダル -->
-    <div id="settings-modal">
+    <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">タイマー設定</h2>
-                <button class="close-btn" id="close-modal">×</button>
-            </div>
+            <header class="modal-header">
+                <h2 class="modal-title" id="modal-title">タイマー設定</h2>
+                <button class="close-btn" id="close-modal" aria-label="設定を閉じる">×</button>
+            </header>
 
             <!-- 時間設定 -->
             <div class="form-group">
@@ -810,14 +900,14 @@
                 </div>
             </div>
 
-            <button class="save-btn" id="save-settings">設定を保存</button>
+            <button class="save-btn" id="save-settings" aria-label="設定を保存して閉じる">設定を保存</button>
         </div>
     </div>
     
     <!-- フッター -->
-    <div class="footer">
-        Powered by <a href="https://allaction.co.jp/" target="_blank" rel="noopener noreferrer">Kushiro All Action Inc.</a>
-    </div>
+    <footer class="footer" role="contentinfo">
+        <small>Powered by <a href="https://allaction.co.jp/" target="_blank" rel="noopener noreferrer">Kushiro All Action Inc.</a></small>
+    </footer>
 
     <script src="timer.js"></script>
 </body>

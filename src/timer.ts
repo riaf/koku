@@ -702,7 +702,7 @@ class TimerApp {
     }
     
     private initProgressBar(): void {
-        const radius = 150;
+        const radius = 90;
         const circumference = 2 * Math.PI * radius;
         this.progressBar.style.strokeDasharray = `${circumference}`;
         this.progressBar.style.strokeDashoffset = `${circumference}`;
@@ -724,7 +724,7 @@ class TimerApp {
         
         // 進捗率を計算
         const progress = this.remainingMilliseconds / this.totalMilliseconds;
-        const radius = 150;
+        const radius = 90;
         const circumference = 2 * Math.PI * radius;
         const offset = circumference * (1 - progress);
         
@@ -735,11 +735,13 @@ class TimerApp {
         document.body.classList.remove('visual-warning', 'visual-danger');
         this.timerDisplay.classList.remove('visual-warning', 'visual-danger');
         
-        if (progress <= 0.2) {
+        if (progress <= 0.1) {
+            // 残り10%以下で赤
             this.progressBar.classList.add('danger');
             document.body.classList.add('visual-danger');
             this.timerDisplay.classList.add('visual-danger');
-        } else if (progress <= 0.5) {
+        } else if (progress <= 0.2) {
+            // 残り20%以下で黄色
             this.progressBar.classList.add('warning');
             document.body.classList.add('visual-warning');
             this.timerDisplay.classList.add('visual-warning');

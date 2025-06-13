@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "description": "A minimalist browser timer application",
   "scripts": {
-    "build": "tsc && node scripts/build.js",
-    "dev": "tsc --watch",
+    "build": "tsgo && node scripts/build.js",
+    "dev": "tsgo --watch",
     "clean": "rm -rf dist"
   },
   "devDependencies": {
-    "typescript": "^5.3.3"
+    "@typescript/native-preview": "^7.0.0-dev.20250613.1"
   }
 }

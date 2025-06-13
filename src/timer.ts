@@ -23,6 +23,7 @@ class TimerApp {
     private animationId: number | null = null;
     private audioContext: AudioContext | null = null;
     private soundIntervalId: number | null = null;
+    private wakeLock: WakeLockSentinel | null = null;
     
     // DOM要素
     private timerDisplay: HTMLElement;
@@ -298,6 +299,9 @@ class TimerApp {
             this.stopRepeatSound();
             this.stopRepeatAnimation();
             
+            // Wake Lockを取得
+            this.requestWakeLock();
+            
             // UI更新
             this.updateButtonStates();
             
@@ -324,11 +328,17 @@ class TimerApp {
                 this.animationId = null;
             }
             
+            // Wake Lockを解放
+            this.releaseWakeLock();
+            
             this.updateButtonStates();
         } else if (this.state === 'paused') {
             this.state = 'running';
             const pauseDuration = performance.now() - this.pausedTime;
             this.startTime += pauseDuration;
+            
+            // Wake Lockを再取得
+            this.requestWakeLock();
             
             this.updateButtonStates();
             this.animate();
@@ -343,6 +353,9 @@ class TimerApp {
             cancelAnimationFrame(this.animationId);
             this.animationId = null;
         }
+        
+        // Wake Lockを解放
+        this.releaseWakeLock();
         
         // サウンド停止
         this.stopRepeatSound();
@@ -445,6 +458,9 @@ class TimerApp {
 
     private onTimerComplete(): void {
         this.state = 'idle';
+        
+        // Wake Lockを解放
+        this.releaseWakeLock();
         
         // アニメーション開始（リセットまで継続）
         if (this.animationCheckbox.checked) {
@@ -745,6 +761,32 @@ class TimerApp {
             this.progressBar.classList.add('warning');
             document.body.classList.add('visual-warning');
             this.timerDisplay.classList.add('visual-warning');
+        }
+    }
+    
+    private async requestWakeLock(): Promise<void> {
+        if (!('wakeLock' in navigator)) {
+            console.log('Wake Lock API はサポートされていません');
+            return;
+        }
+        
+        try {
+            this.wakeLock = await navigator.wakeLock.request('screen');
+            console.log('Wake Lock が取得されました');
+            
+            // Wake Lockが解放された時の処理
+            this.wakeLock.addEventListener('release', () => {
+                console.log('Wake Lock が解放されました');
+            });
+        } catch (err) {
+            console.error('Wake Lock の取得に失敗しました:', err);
+        }
+    }
+    
+    private releaseWakeLock(): void {
+        if (this.wakeLock) {
+            this.wakeLock.release();
+            this.wakeLock = null;
         }
     }
 }

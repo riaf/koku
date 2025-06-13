@@ -41,6 +41,24 @@ if (fs.existsSync(screenshotSource)) {
     console.log(`  - Screenshot: ${screenshotDest}`);
 }
 
+// マニフェストファイルのコピー
+const manifestSource = path.join(__dirname, '..', 'src', 'manifest.json');
+const manifestDest = path.join(distDir, 'manifest.json');
+
+if (fs.existsSync(manifestSource)) {
+    fs.copyFileSync(manifestSource, manifestDest);
+    console.log(`  - Manifest: ${manifestDest}`);
+}
+
+// Service Workerのコピー
+const swSource = path.join(__dirname, '..', 'src', 'sw.js');
+const swDest = path.join(distDir, 'sw.js');
+
+if (fs.existsSync(swSource)) {
+    fs.copyFileSync(swSource, swDest);
+    console.log(`  - Service Worker: ${swDest}`);
+}
+
 // TypeScriptがコンパイルした timer.js ファイルの確認
 const jsSource = path.join(distDir, 'timer.js');
 if (fs.existsSync(jsSource)) {

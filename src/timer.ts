@@ -11,6 +11,7 @@ interface TimerSettings {
     soundPreset: SoundPreset;
     theme: Theme;
     fontPreset: FontPreset;
+    enableVisualFeedback: boolean;
 }
 
 class TimerApp {
@@ -44,6 +45,9 @@ class TimerApp {
     private themeRadios: NodeListOf<HTMLInputElement>;
     private themeButtons: NodeListOf<HTMLButtonElement>;
     private fullscreenBtn: HTMLButtonElement;
+    private visualFeedbackCheckbox: HTMLInputElement;
+    private progressRing: SVGElement;
+    private progressBar: SVGCircleElement;
 
     constructor() {
         // DOM要素の取得
@@ -67,6 +71,9 @@ class TimerApp {
         this.themeRadios = document.querySelectorAll('input[name="theme"]') as NodeListOf<HTMLInputElement>;
         this.themeButtons = document.querySelectorAll('.theme-btn') as NodeListOf<HTMLButtonElement>;
         this.fullscreenBtn = document.getElementById('fullscreen-btn') as HTMLButtonElement;
+        this.visualFeedbackCheckbox = document.getElementById('visual-feedback-checkbox') as HTMLInputElement;
+        this.progressRing = document.getElementById('progress-ring') as unknown as SVGElement;
+        this.progressBar = document.getElementById('progress-bar') as unknown as SVGCircleElement;
 
         this.init();
     }
@@ -154,7 +161,9 @@ class TimerApp {
         // タイマー表示の初期化
         this.updateDisplay();
         this.updateButtonStates();
+        this.checkFullscreenSupport();
         this.updateFullscreenButton();
+        this.initProgressBar();
     }
 
     private loadSettings(): void {
@@ -167,6 +176,7 @@ class TimerApp {
             this.animationCheckbox.checked = settings.enableAnimation;
             this.soundSelect.value = settings.soundPreset;
             this.fontSelect.value = settings.fontPreset || 'monospace';
+            this.visualFeedbackCheckbox.checked = settings.enableVisualFeedback || false;
             
             const themeRadio = Array.from(this.themeRadios).find(radio => radio.value === settings.theme);
             if (themeRadio) {
@@ -234,7 +244,8 @@ class TimerApp {
             enableAnimation: this.animationCheckbox.checked,
             soundPreset: this.soundSelect.value as SoundPreset,
             theme: this.getCurrentTheme(),
-            fontPreset: this.fontSelect.value as FontPreset
+            fontPreset: this.fontSelect.value as FontPreset,
+            enableVisualFeedback: this.visualFeedbackCheckbox.checked
         };
     }
 
@@ -345,6 +356,7 @@ class TimerApp {
         this.timerDisplay.classList.remove('emphasis');
         
         this.updateDisplay();
+        this.updateProgressBar();
     }
 
     private animate(): void {
@@ -353,6 +365,7 @@ class TimerApp {
         this.remainingMilliseconds = Math.max(0, this.totalMilliseconds - elapsed);
         
         this.updateDisplay();
+        this.updateProgressBar();
         
         if (this.remainingMilliseconds > 0) {
             this.animationId = requestAnimationFrame(() => this.animate());
@@ -662,6 +675,74 @@ class TimerApp {
             this.fullscreenBtn.innerHTML = '⛶';
             this.fullscreenBtn.title = '全画面表示';
             this.fullscreenBtn.setAttribute('aria-label', '全画面モードに切り替え');
+        }
+    }
+    
+    private checkFullscreenSupport(): void {
+        // Fullscreen APIのサポートチェック
+        const fullscreenEnabled = 
+            document.fullscreenEnabled ||
+            (document as any).webkitFullscreenEnabled ||
+            (document as any).mozFullScreenEnabled ||
+            (document as any).msFullscreenEnabled;
+        
+        // iPhoneの検出（iPadは除外）
+        const isIPhone = /iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+        
+        // PWAモードの検出
+        const isPWA = window.matchMedia('(display-mode: standalone)').matches ||
+                     (window.navigator as any).standalone === true;
+        
+        // 全画面がサポートされていない、またはiPhone、またはPWAの場合はボタンを非表示
+        if (!fullscreenEnabled || isIPhone || isPWA) {
+            this.fullscreenBtn.style.display = 'none';
+        } else {
+            this.fullscreenBtn.style.display = 'flex';
+        }
+    }
+    
+    private initProgressBar(): void {
+        const radius = 150;
+        const circumference = 2 * Math.PI * radius;
+        this.progressBar.style.strokeDasharray = `${circumference}`;
+        this.progressBar.style.strokeDashoffset = `${circumference}`;
+    }
+    
+    private updateProgressBar(): void {
+        const settings = this.getCurrentSettings();
+        
+        // 視覚効果が無効な場合は非表示
+        if (!settings.enableVisualFeedback || this.state === 'idle') {
+            this.progressRing.classList.remove('visible');
+            document.body.classList.remove('visual-warning', 'visual-danger');
+            this.timerDisplay.classList.remove('visual-warning', 'visual-danger');
+            return;
+        }
+        
+        // プログレスバーを表示
+        this.progressRing.classList.add('visible');
+        
+        // 進捗率を計算
+        const progress = this.remainingMilliseconds / this.totalMilliseconds;
+        const radius = 150;
+        const circumference = 2 * Math.PI * radius;
+        const offset = circumference * (1 - progress);
+        
+        this.progressBar.style.strokeDashoffset = `${offset}`;
+        
+        // 残り時間に応じて色を変更
+        this.progressBar.classList.remove('warning', 'danger');
+        document.body.classList.remove('visual-warning', 'visual-danger');
+        this.timerDisplay.classList.remove('visual-warning', 'visual-danger');
+        
+        if (progress <= 0.2) {
+            this.progressBar.classList.add('danger');
+            document.body.classList.add('visual-danger');
+            this.timerDisplay.classList.add('visual-danger');
+        } else if (progress <= 0.5) {
+            this.progressBar.classList.add('warning');
+            document.body.classList.add('visual-warning');
+            this.timerDisplay.classList.add('visual-warning');
         }
     }
 }

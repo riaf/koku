@@ -29,6 +29,9 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='90'>⏲️</text></svg>">
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='90'>⏲️</text></svg>">
     
+    <!-- PWA マニフェスト -->
+    <link rel="manifest" href="manifest.json">
+    
     <title>koku - ミニマルでエレガントなタイマー | オンラインカウントダウンタイマー</title>
     <style>
         /* フォント定義 */
@@ -147,6 +150,15 @@
             transition: background-color 0.3s ease, color 0.3s ease;
             position: relative;
         }
+        
+        /* 視覚的警告の背景色 */
+        body.visual-warning {
+            background-color: color-mix(in srgb, var(--bg-color) 70%, #f59e0b 30%);
+        }
+        
+        body.visual-danger {
+            background-color: color-mix(in srgb, var(--bg-color) 70%, #ef4444 30%);
+        }
 
         /* テーマスイッチャー */
         .theme-switcher {
@@ -184,6 +196,55 @@
             opacity: 1;
         }
 
+        /* タイマーコンテナ */
+        .timer-container {
+            position: relative;
+            display: inline-block;
+        }
+        
+        /* 円形プログレスバー */
+        .progress-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(80vw, 320px);
+            height: min(80vw, 320px);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .progress-ring.visible {
+            opacity: 1;
+        }
+        
+        .progress-ring-bg {
+            fill: none;
+            stroke: var(--border-color);
+            stroke-width: 8;
+            opacity: 0.3;
+        }
+        
+        .progress-ring-bar {
+            fill: none;
+            stroke: var(--primary-color);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transform-origin: center;
+            transform: rotate(-90deg);
+            transition: stroke 0.5s ease;
+        }
+        
+        /* 警告色 */
+        .progress-ring-bar.warning {
+            stroke: #f59e0b;
+        }
+        
+        .progress-ring-bar.danger {
+            stroke: #ef4444;
+        }
+        
         /* タイマー表示 */
         #timer-display {
             font-family: 'SF Mono', Monaco, Consolas, 'Courier New', monospace;
@@ -196,6 +257,8 @@
             align-items: baseline;
             justify-content: center;
             contain: layout style; /* レンダリング最適化 */
+            position: relative;
+            z-index: 1;
         }
         
         #timer-display.font-digital {
@@ -266,6 +329,21 @@
 
         #timer-display.complete {
             color: var(--success-color);
+        }
+        
+        /* 視覚的警告時のタイマー色 */
+        #timer-display.visual-warning {
+            color: #f59e0b;
+        }
+        
+        #timer-display.visual-danger {
+            color: #ef4444;
+            animation: danger-pulse 1s ease-in-out infinite;
+        }
+        
+        @keyframes danger-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
         }
 
         @keyframes pulse {
@@ -438,6 +516,11 @@
         }
         
         #reset-btn.visible {
+            display: flex;
+        }
+        
+        /* 全画面ボタンはデフォルトで表示、JSで制御 */
+        #fullscreen-btn {
             display: flex;
         }
 
@@ -856,7 +939,13 @@
 
         <!-- タイマー表示 -->
         <h1 class="sr-only">カウントダウンタイマー</h1>
-        <div id="timer-display" role="timer" aria-live="polite" aria-atomic="true">0:00:00</div>
+        <div class="timer-container">
+            <svg class="progress-ring" id="progress-ring" viewBox="0 0 320 320">
+                <circle class="progress-ring-bg" cx="160" cy="160" r="150" />
+                <circle class="progress-ring-bar" id="progress-bar" cx="160" cy="160" r="150" />
+            </svg>
+            <div id="timer-display" role="timer" aria-live="polite" aria-atomic="true">0:00:00</div>
+        </div>
 
         <!-- コントロールボタングループ -->
         <section class="control-buttons" role="group" aria-label="タイマーコントロール">
@@ -940,6 +1029,17 @@
                 </div>
             </div>
 
+            <!-- 視覚効果設定 -->
+            <div class="form-group">
+                <div class="switch-group">
+                    <label for="visual-feedback-checkbox">視覚的な警告表示</label>
+                    <label class="switch">
+                        <input type="checkbox" id="visual-feedback-checkbox">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+            </div>
+
             <button class="save-btn" id="save-settings" aria-label="設定を保存して閉じる">設定を保存</button>
         </div>
     </div>
@@ -950,5 +1050,16 @@
     </footer>
 
     <script src="timer.js"></script>
+    
+    <!-- Service Worker 登録 -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => console.log('SW registered:', registration))
+                    .catch(err => console.log('SW registration failed:', err));
+            });
+        }
+    </script>
 </body>
 </html>

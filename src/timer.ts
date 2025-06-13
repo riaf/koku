@@ -43,6 +43,7 @@ class TimerApp {
     private fontSelect: HTMLSelectElement;
     private themeRadios: NodeListOf<HTMLInputElement>;
     private themeButtons: NodeListOf<HTMLButtonElement>;
+    private fullscreenBtn: HTMLButtonElement;
 
     constructor() {
         // DOM要素の取得
@@ -65,6 +66,7 @@ class TimerApp {
         this.fontSelect = document.getElementById('font-select') as HTMLSelectElement;
         this.themeRadios = document.querySelectorAll('input[name="theme"]') as NodeListOf<HTMLInputElement>;
         this.themeButtons = document.querySelectorAll('.theme-btn') as NodeListOf<HTMLButtonElement>;
+        this.fullscreenBtn = document.getElementById('fullscreen-btn') as HTMLButtonElement;
 
         this.init();
     }
@@ -85,6 +87,7 @@ class TimerApp {
             }
         });
         this.resetBtn.addEventListener('click', () => this.reset());
+        this.fullscreenBtn.addEventListener('click', () => this.toggleFullscreen());
         this.settingsBtn.addEventListener('click', () => this.openSettings());
         this.closeModalBtn.addEventListener('click', () => this.closeSettings());
         this.saveSettingsBtn.addEventListener('click', () => this.saveSettings());
@@ -96,12 +99,25 @@ class TimerApp {
             }
         });
         
-        // Escapeキーでモーダルを閉じる
+        // キーボードショートカット
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && this.settingsModal.classList.contains('show')) {
-                this.closeSettings();
+            if (e.key === 'Escape') {
+                if (this.settingsModal.classList.contains('show')) {
+                    this.closeSettings();
+                } else if (document.fullscreenElement) {
+                    this.exitFullscreen();
+                }
+            } else if (e.key === 'f' || e.key === 'F') {
+                e.preventDefault();
+                this.toggleFullscreen();
             }
         });
+        
+        // 全画面状態変更の監視
+        document.addEventListener('fullscreenchange', () => this.handleFullscreenChange());
+        document.addEventListener('webkitfullscreenchange', () => this.handleFullscreenChange());
+        document.addEventListener('mozfullscreenchange', () => this.handleFullscreenChange());
+        document.addEventListener('MSFullscreenChange', () => this.handleFullscreenChange());
         
         // システムテーマの変更を監視
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -138,6 +154,7 @@ class TimerApp {
         // タイマー表示の初期化
         this.updateDisplay();
         this.updateButtonStates();
+        this.updateFullscreenButton();
     }
 
     private loadSettings(): void {
@@ -587,6 +604,64 @@ class TimerApp {
         const themeRadio = Array.from(this.themeRadios).find(radio => radio.value === theme);
         if (themeRadio) {
             themeRadio.checked = true;
+        }
+    }
+    
+    private toggleFullscreen(): void {
+        if (document.fullscreenElement || 
+            (document as any).webkitFullscreenElement || 
+            (document as any).mozFullScreenElement || 
+            (document as any).msFullscreenElement) {
+            this.exitFullscreen();
+        } else {
+            this.enterFullscreen();
+        }
+    }
+    
+    private enterFullscreen(): void {
+        const elem = document.documentElement;
+        
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen();
+        } else if ((elem as any).webkitRequestFullscreen) {
+            (elem as any).webkitRequestFullscreen();
+        } else if ((elem as any).mozRequestFullScreen) {
+            (elem as any).mozRequestFullScreen();
+        } else if ((elem as any).msRequestFullscreen) {
+            (elem as any).msRequestFullscreen();
+        }
+    }
+    
+    private exitFullscreen(): void {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if ((document as any).webkitExitFullscreen) {
+            (document as any).webkitExitFullscreen();
+        } else if ((document as any).mozCancelFullScreen) {
+            (document as any).mozCancelFullScreen();
+        } else if ((document as any).msExitFullscreen) {
+            (document as any).msExitFullscreen();
+        }
+    }
+    
+    private handleFullscreenChange(): void {
+        this.updateFullscreenButton();
+    }
+    
+    private updateFullscreenButton(): void {
+        const isFullscreen = !!(document.fullscreenElement || 
+            (document as any).webkitFullscreenElement || 
+            (document as any).mozFullScreenElement || 
+            (document as any).msFullscreenElement);
+        
+        if (isFullscreen) {
+            this.fullscreenBtn.innerHTML = '↙';
+            this.fullscreenBtn.title = '全画面を終了';
+            this.fullscreenBtn.setAttribute('aria-label', '全画面モードを終了');
+        } else {
+            this.fullscreenBtn.innerHTML = '⛶';
+            this.fullscreenBtn.title = '全画面表示';
+            this.fullscreenBtn.setAttribute('aria-label', '全画面モードに切り替え');
         }
     }
 }

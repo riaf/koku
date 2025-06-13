@@ -760,6 +760,45 @@
                 bottom: 0.5rem;
             }
         }
+        
+        /* 全画面モード時のスタイル */
+        :fullscreen,
+        :-webkit-full-screen,
+        :-moz-full-screen,
+        :-ms-fullscreen {
+            background-color: var(--bg-color);
+            padding: 2rem;
+        }
+        
+        :fullscreen #timer-display,
+        :-webkit-full-screen #timer-display,
+        :-moz-full-screen #timer-display,
+        :-ms-fullscreen #timer-display {
+            font-size: clamp(12rem, 40vh, 32rem);
+            transform: translateY(-2rem);
+        }
+        
+        :fullscreen .theme-switcher,
+        :-webkit-full-screen .theme-switcher,
+        :-moz-full-screen .theme-switcher,
+        :-ms-fullscreen .theme-switcher {
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+        
+        :fullscreen .theme-switcher:hover,
+        :-webkit-full-screen .theme-switcher:hover,
+        :-moz-full-screen .theme-switcher:hover,
+        :-ms-fullscreen .theme-switcher:hover {
+            opacity: 1;
+        }
+        
+        :fullscreen .footer,
+        :-webkit-full-screen .footer,
+        :-moz-full-screen .footer,
+        :-ms-fullscreen .footer {
+            display: none;
+        }
     </style>
     
     <!-- 構造化データ -->
@@ -823,6 +862,7 @@
         <section class="control-buttons" role="group" aria-label="タイマーコントロール">
             <button class="icon-btn" id="reset-btn" title="リセット" aria-label="タイマーをリセット">↺</button>
             <button class="icon-btn primary" id="start-btn" title="スタート" aria-label="タイマーを開始">▶</button>
+            <button class="icon-btn" id="fullscreen-btn" title="全画面表示" aria-label="全画面モードに切り替え">⛶</button>
             <button class="icon-btn" id="settings-btn" title="設定" aria-label="設定を開く">⚙</button>
         </section>
     </main>

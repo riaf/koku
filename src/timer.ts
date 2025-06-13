@@ -266,8 +266,9 @@ class TimerApp {
             this.startTime = performance.now();
             this.state = 'running';
             
-            // サウンド停止（タイマー再開始時）
+            // サウンドとアニメーション停止（タイマー再開始時）
             this.stopRepeatSound();
+            this.stopRepeatAnimation();
             
             // UI更新
             this.updateButtonStates();
@@ -318,9 +319,13 @@ class TimerApp {
         // サウンド停止
         this.stopRepeatSound();
         
+        // アニメーション停止
+        this.stopRepeatAnimation();
+        
         // UI更新
         this.updateButtonStates();
         this.timerDisplay.classList.remove('pulse');
+        this.timerDisplay.classList.remove('emphasis');
         
         this.updateDisplay();
     }
@@ -411,12 +416,9 @@ class TimerApp {
     private onTimerComplete(): void {
         this.state = 'idle';
         
-        // アニメーション
+        // アニメーション開始（リセットまで継続）
         if (this.animationCheckbox.checked) {
-            this.timerDisplay.classList.add('pulse');
-            setTimeout(() => {
-                this.timerDisplay.classList.remove('pulse');
-            }, 500);
+            this.startRepeatAnimation();
         }
         
         // サウンド繰り返し再生開始
@@ -509,6 +511,28 @@ class TimerApp {
         }
     }
     
+    private startRepeatAnimation(): void {
+        // 画面全体の点滅効果
+        const flashOverlay = document.getElementById('flash-overlay');
+        if (flashOverlay) {
+            flashOverlay.classList.add('active');
+        }
+        
+        // タイマー表示の強調アニメーション
+        this.timerDisplay.classList.add('emphasis');
+    }
+    
+    private stopRepeatAnimation(): void {
+        // 画面全体の点滅効果停止
+        const flashOverlay = document.getElementById('flash-overlay');
+        if (flashOverlay) {
+            flashOverlay.classList.remove('active');
+        }
+        
+        // タイマー表示の強調アニメーション停止
+        this.timerDisplay.classList.remove('emphasis');
+    }
+    
     private formatForDigitalFont(text: string): string {
         // 文字を一つずつ分割して、数字とコロンを区別
         return text.split('').map(char => {
@@ -537,8 +561,10 @@ class TimerApp {
             this.startBtn.innerHTML = '▶';
             this.startBtn.title = 'スタート';
             
-            // サウンド再生中の場合はリセットボタンを表示
-            if (this.soundIntervalId !== null) {
+            // サウンドまたはアニメーション再生中の場合はリセットボタンを表示
+            const flashOverlay = document.getElementById('flash-overlay');
+            const isAnimating = flashOverlay && flashOverlay.classList.contains('active');
+            if (this.soundIntervalId !== null || isAnimating) {
                 this.resetBtn.classList.add('visible');
             } else {
                 this.resetBtn.classList.remove('visible');

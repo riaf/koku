@@ -585,6 +585,16 @@
             box-shadow: 0 4px 12px var(--shadow-color);
         }
 
+        .icon-btn.textual {
+            width: auto;
+            min-width: 5.25rem;
+            padding: 0 1rem;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
         .icon-btn:hover {
             background-color: var(--control-hover);
             transform: scale(1.1);
@@ -621,9 +631,8 @@
             background-color: var(--primary-hover);
         }
         
-        /* 設定ボタン特有のホバー効果 */
-        #settings-btn:hover {
-            transform: scale(1.1) rotate(45deg);
+        .icon-btn.textual:hover {
+            transform: translateY(-1px);
         }
         
         /* リセットボタン */
@@ -1098,6 +1107,12 @@
                 height: 3rem;
                 font-size: 1.25rem;
             }
+
+            .icon-btn.textual {
+                min-width: 4.5rem;
+                padding: 0 0.85rem;
+                font-size: 0.82rem;
+            }
             
             .icon-btn.primary {
                 width: 3.5rem;
@@ -1267,7 +1282,7 @@
 
         <!-- コントロールボタングループ -->
         <section class="control-buttons" role="group" aria-label="タイマーコントロール">
-            <button class="icon-btn" id="settings-btn" title="設定" aria-label="設定を開く">⚙</button>
+            <button class="icon-btn textual" id="settings-btn" title="設定" aria-label="設定を開く">設定</button>
             <button class="icon-btn primary" id="start-btn" title="スタート" aria-label="タイマーを開始">▶</button>
             <button class="icon-btn" id="reset-btn" title="リセット" aria-label="タイマーをリセット">↺</button>
             <button class="icon-btn" id="fullscreen-btn" title="全画面表示" aria-label="全画面モードに切り替え">⛶</button>

@@ -20,11 +20,17 @@
 # 依存関係のインストール
 npm install
 
-# TypeScript ウォッチモードで開発開始
+# Vite 開発サーバーを開始
 npm run dev
 
 # プロダクション用ビルド
 npm run build
+
+# ビルド済み成果物をローカル確認
+npm run preview
+
+# Cloudflare へデプロイ
+npm run deploy
 
 # ビルド成果物をクリーン
 npm run clean
@@ -42,20 +48,30 @@ npm run clean
 
 ```
 koku/
-├── src/
-│   ├── index.html          # CSS埋め込みのメインHTMLファイル
-│   ├── timer.ts            # TypeScript実装
+├── public/
+│   ├── manifest.json       # PWA マニフェスト
+│   ├── screenshot.png      # OGP 用スクリーンショット
+│   ├── sw.js               # Service Worker
 │   └── fonts/
 │       └── digi.woff2      # 表示用デジタルフォント
-├── scripts/
-│   └── build.js            # ビルドスクリプト
+├── src/
+│   └── timer.ts            # TypeScript実装
+├── index.html              # Vite エントリ HTML
 ├── package.json
-└── tsconfig.json
+├── tsconfig.json
+└── wrangler.jsonc
 ```
 
 ## 技術
 
 - **TypeScript**: 型安全なJavaScript開発
+- **Vite**: 開発サーバーと本番ビルド
 - **Web Audio API**: 通知サウンド用
 - **CSSカスタムプロパティ**: テーマサポート用
 - **ローカルストレージ**: ユーザー設定の永続化
+
+## 開発サーバー
+
+`npm run dev` は Vite の開発サーバーを起動します。`index.html` をエントリに、`/src/timer.ts` をそのまま読み込みます。
+
+静的ファイルは `public/` 配下に置かれ、開発時はルートパス `/` で配信され、本番ビルド時には `dist/` にそのままコピーされます。

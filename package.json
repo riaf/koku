@@ -1,13 +1,19 @@
 {
   "name": "koku",
+  "private": true,
   "version": "1.0.0",
   "description": "A minimalist browser timer application",
   "scripts": {
-    "build": "tsgo && node scripts/build.js",
-    "dev": "tsgo --watch",
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "deploy": "npm run build && wrangler deploy",
     "clean": "rm -rf dist"
   },
   "devDependencies": {
-    "@typescript/native-preview": "^7.0.0-dev.20250613.1"
+    "typescript": "^6.0.2",
+    "vite": "^8.0.3",
+    "wrangler": "^4.78.0"
   }
 }

@@ -33,14 +33,14 @@
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='90'>⏲️</text></svg>">
     
     <!-- PWA マニフェスト -->
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="/manifest.json">
     
     <title>koku - ミニマルでエレガントなタイマー | オンラインカウントダウンタイマー</title>
     <style>
         /* フォント定義 */
         @font-face {
             font-family: 'Digital';
-            src: url('fonts/digi.woff2') format('woff2');
+            src: url('/fonts/digi.woff2') format('woff2');
             font-weight: normal;
             font-style: normal;
             font-display: swap;
@@ -1176,7 +1176,7 @@
         <small>Powered by <a href="https://allaction.co.jp/" target="_blank" rel="noopener noreferrer">Kushiro All Action Inc.</a></small>
     </footer>
 
-    <script src="timer.js"></script>
+    <script type="module" src="/src/timer.ts"></script>
     
     <!-- Service Worker 登録 -->
     <script>

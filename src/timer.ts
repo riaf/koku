@@ -43,7 +43,6 @@ class TimerApp {
     private animationCheckbox: HTMLInputElement;
     private soundSelect: HTMLSelectElement;
     private fontSelect: HTMLSelectElement;
-    private themeRadios: NodeListOf<HTMLInputElement>;
     private themeButtons: NodeListOf<HTMLButtonElement>;
     private fullscreenBtn: HTMLButtonElement;
     private visualFeedbackCheckbox: HTMLInputElement;
@@ -69,7 +68,6 @@ class TimerApp {
         this.animationCheckbox = document.getElementById('animation-checkbox') as HTMLInputElement;
         this.soundSelect = document.getElementById('sound-select') as HTMLSelectElement;
         this.fontSelect = document.getElementById('font-select') as HTMLSelectElement;
-        this.themeRadios = document.querySelectorAll('input[name="theme"]') as NodeListOf<HTMLInputElement>;
         this.themeButtons = document.querySelectorAll('.theme-btn') as NodeListOf<HTMLButtonElement>;
         this.fullscreenBtn = document.getElementById('fullscreen-btn') as HTMLButtonElement;
         this.visualFeedbackCheckbox = document.getElementById('visual-feedback-checkbox') as HTMLInputElement;
@@ -129,7 +127,7 @@ class TimerApp {
         
         // システムテーマの変更を監視
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-            const selectedTheme = this.getSelectedTheme();
+            const selectedTheme = this.getCurrentTheme();
             if (selectedTheme === 'system') {
                 this.applyTheme('system');
             }
@@ -141,8 +139,6 @@ class TimerApp {
                 const theme = btn.getAttribute('data-theme') as Theme;
                 this.applyTheme(theme);
                 this.updateThemeButtons(theme);
-                // ラジオボタンも同期
-                this.syncThemeRadio(theme);
                 // 設定を保存
                 const settings = this.getCurrentSettings();
                 localStorage.setItem('timerSettings', JSON.stringify(settings));
@@ -178,12 +174,7 @@ class TimerApp {
             this.soundSelect.value = settings.soundPreset;
             this.fontSelect.value = settings.fontPreset || 'monospace';
             this.visualFeedbackCheckbox.checked = settings.enableVisualFeedback || false;
-            
-            const themeRadio = Array.from(this.themeRadios).find(radio => radio.value === settings.theme);
-            if (themeRadio) {
-                themeRadio.checked = true;
-            }
-            
+
             this.updateThemeButtons(settings.theme);
             this.applyFont(settings.fontPreset || 'monospace');
         }
@@ -199,13 +190,7 @@ class TimerApp {
         this.closeSettings();
     }
 
-    private getSelectedTheme(): Theme {
-        const selected = Array.from(this.themeRadios).find(radio => radio.checked);
-        return (selected?.value as Theme) || 'system';
-    }
-    
     private getCurrentTheme(): Theme {
-        // 現在アクティブなテーマボタンから取得
         const activeBtn = Array.from(this.themeButtons).find(btn => btn.classList.contains('active'));
         return (activeBtn?.getAttribute('data-theme') as Theme) || 'system';
     }
@@ -625,14 +610,6 @@ class TimerApp {
             this.startBtn.innerHTML = '▶';
             this.startBtn.title = '再開';
             this.resetBtn.classList.add('visible');
-        }
-    }
-    
-    private syncThemeRadio(theme: Theme): void {
-        // テーマボタンの変更をラジオボタンに同期
-        const themeRadio = Array.from(this.themeRadios).find(radio => radio.value === theme);
-        if (themeRadio) {
-            themeRadio.checked = true;
         }
     }
     

@@ -53,8 +53,8 @@ class TimerApp {
     private themeButtons: NodeListOf<HTMLButtonElement>;
     private fullscreenBtn: HTMLButtonElement;
     private visualFeedbackCheckbox: HTMLInputElement;
-    private progressRing: SVGElement;
-    private progressBar: SVGCircleElement;
+    private progressIndicator: HTMLElement;
+    private progressBar: HTMLElement;
 
     constructor() {
         // DOM要素の取得
@@ -80,8 +80,8 @@ class TimerApp {
         this.themeButtons = document.querySelectorAll('.theme-btn') as NodeListOf<HTMLButtonElement>;
         this.fullscreenBtn = document.getElementById('fullscreen-btn') as HTMLButtonElement;
         this.visualFeedbackCheckbox = document.getElementById('visual-feedback-checkbox') as HTMLInputElement;
-        this.progressRing = document.getElementById('progress-ring') as unknown as SVGElement;
-        this.progressBar = document.getElementById('progress-bar') as unknown as SVGCircleElement;
+        this.progressIndicator = document.getElementById('presentation-progress') as HTMLElement;
+        this.progressBar = document.getElementById('progress-bar') as HTMLElement;
 
         this.init();
     }
@@ -858,10 +858,7 @@ class TimerApp {
     }
     
     private initProgressBar(): void {
-        const radius = 90;
-        const circumference = 2 * Math.PI * radius;
-        this.progressBar.style.strokeDasharray = `${circumference}`;
-        this.progressBar.style.strokeDashoffset = `${circumference}`;
+        this.progressBar.style.transform = 'scaleX(1)';
     }
     
     private updateProgressBar(): void {
@@ -869,36 +866,36 @@ class TimerApp {
         
         // 視覚効果が無効な場合は非表示
         if (!settings.enableVisualFeedback || this.state === 'idle') {
-            this.progressRing.classList.remove('visible');
+            this.progressIndicator.classList.remove('visible', 'warning', 'danger');
+            this.progressBar.classList.remove('warning', 'danger');
             document.body.classList.remove('visual-warning', 'visual-danger');
             this.timerDisplay.classList.remove('visual-warning', 'visual-danger');
             return;
         }
         
         // プログレスバーを表示
-        this.progressRing.classList.add('visible');
+        this.progressIndicator.classList.add('visible');
         
         // 進捗率を計算
         const progress = this.remainingMilliseconds / this.totalMilliseconds;
-        const radius = 90;
-        const circumference = 2 * Math.PI * radius;
-        const offset = circumference * (1 - progress);
-        
-        this.progressBar.style.strokeDashoffset = `${offset}`;
+        this.progressBar.style.transform = `scaleX(${progress})`;
         
         // 残り時間に応じて色を変更
         this.progressBar.classList.remove('warning', 'danger');
+        this.progressIndicator.classList.remove('warning', 'danger');
         document.body.classList.remove('visual-warning', 'visual-danger');
         this.timerDisplay.classList.remove('visual-warning', 'visual-danger');
         
         if (progress <= 0.1) {
             // 残り10%以下で赤
             this.progressBar.classList.add('danger');
+            this.progressIndicator.classList.add('danger');
             document.body.classList.add('visual-danger');
             this.timerDisplay.classList.add('visual-danger');
         } else if (progress <= 0.2) {
             // 残り20%以下で黄色
             this.progressBar.classList.add('warning');
+            this.progressIndicator.classList.add('warning');
             document.body.classList.add('visual-warning');
             this.timerDisplay.classList.add('visual-warning');
         }

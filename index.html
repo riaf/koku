@@ -65,6 +65,7 @@
             --text-color: #1a1a1a;
             --primary-color: #0066cc;
             --primary-hover: #0052a3;
+            --error-color: #c43d35;
             --modal-bg-color: #ffffff;
             --modal-overlay-bg: rgba(0, 0, 0, 0.5);
             --control-bg: #f5f5f5;
@@ -84,6 +85,7 @@
                 --text-color: #f0f0f0;
                 --primary-color: #4d94ff;
                 --primary-hover: #3d7fe6;
+                --error-color: #ff7d73;
                 --modal-bg-color: #1a1a1a;
                 --modal-overlay-bg: rgba(0, 0, 0, 0.8);
                 --control-bg: #262626;
@@ -103,6 +105,7 @@
             --text-color: #f0f0f0;
             --primary-color: #4d94ff;
             --primary-hover: #3d7fe6;
+            --error-color: #ff7d73;
             --modal-bg-color: #1a1a1a;
             --modal-overlay-bg: rgba(0, 0, 0, 0.8);
             --control-bg: #262626;
@@ -121,6 +124,7 @@
             --text-color: #1a1a1a;
             --primary-color: #0066cc;
             --primary-hover: #0052a3;
+            --error-color: #c43d35;
             --modal-bg-color: #ffffff;
             --modal-overlay-bg: rgba(0, 0, 0, 0.5);
             --control-bg: #f5f5f5;
@@ -498,6 +502,19 @@
         .icon-btn:active {
             transform: scale(0.95);
         }
+
+        .icon-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.45;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .icon-btn:disabled:hover,
+        .icon-btn:disabled:active {
+            background-color: var(--control-bg);
+            transform: none;
+        }
         
         /* プライマリボタン */
         .icon-btn.primary {
@@ -687,11 +704,23 @@
             box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
         }
 
+        input[type="number"][aria-invalid="true"] {
+            border-color: var(--error-color);
+        }
+
         .time-input-group span {
             font-size: 0.85rem;
             color: var(--text-color);
             opacity: 0.6;
             font-weight: 500;
+        }
+
+        .time-validation-message {
+            min-height: 1.25rem;
+            margin-top: 0.75rem;
+            color: var(--error-color);
+            font-size: 0.9rem;
+            line-height: 1.4;
         }
 
         /* スイッチトグル */
@@ -1071,8 +1100,9 @@
                 <circle class="progress-ring-bg" cx="100" cy="100" r="90" />
                 <circle class="progress-ring-bar" id="progress-bar" cx="100" cy="100" r="90" />
             </svg>
-            <div id="timer-display" role="timer" aria-live="polite" aria-atomic="true">0:00:00</div>
+            <div id="timer-display" aria-hidden="true">0:00:00</div>
         </div>
+        <div id="timer-live-region" class="sr-only" role="timer" aria-live="polite" aria-atomic="true">5分 0秒</div>
 
         <!-- コントロールボタングループ -->
         <section class="control-buttons" role="group" aria-label="タイマーコントロール">
@@ -1103,23 +1133,24 @@
                 <div class="time-inputs">
                     <div class="time-input-group">
                         <div class="time-input-wrapper">
-                            <input type="number" id="hours-input" min="0" max="99" value="0">
+                            <input type="number" id="hours-input" min="0" max="99" value="0" aria-describedby="time-validation-message">
                         </div>
                         <span>時間</span>
                     </div>
                     <div class="time-input-group">
                         <div class="time-input-wrapper">
-                            <input type="number" id="minutes-input" min="0" max="99" value="5">
+                            <input type="number" id="minutes-input" min="0" max="99" value="5" aria-describedby="time-validation-message">
                         </div>
                         <span>分</span>
                     </div>
                     <div class="time-input-group">
                         <div class="time-input-wrapper">
-                            <input type="number" id="seconds-input" min="0" max="99" value="0">
+                            <input type="number" id="seconds-input" min="0" max="99" value="0" aria-describedby="time-validation-message">
                         </div>
                         <span>秒</span>
                     </div>
                 </div>
+                <p class="time-validation-message" id="time-validation-message" role="status" aria-live="polite"></p>
             </div>
 
             <!-- アニメーション設定 -->

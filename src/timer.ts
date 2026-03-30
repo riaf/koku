@@ -24,9 +24,12 @@ class TimerApp {
     private audioContext: AudioContext | null = null;
     private soundIntervalId: number | null = null;
     private wakeLock: WakeLockSentinel | null = null;
+    private previousFocusedElement: HTMLElement | null = null;
+    private lastAnnouncedTimerLabel = '';
     
     // DOM要素
     private timerDisplay: HTMLElement;
+    private timerLiveRegion: HTMLElement;
     private initialSetup: HTMLElement;
     private controls: HTMLElement;
     private startBtn: HTMLButtonElement;
@@ -37,6 +40,7 @@ class TimerApp {
     private settingsModal: HTMLElement;
     private closeModalBtn: HTMLButtonElement;
     private saveSettingsBtn: HTMLButtonElement;
+    private timeValidationMessage: HTMLElement;
     private hoursInput: HTMLInputElement;
     private minutesInput: HTMLInputElement;
     private secondsInput: HTMLInputElement;
@@ -52,6 +56,7 @@ class TimerApp {
     constructor() {
         // DOM要素の取得
         this.timerDisplay = document.getElementById('timer-display') as HTMLElement;
+        this.timerLiveRegion = document.getElementById('timer-live-region') as HTMLElement;
         this.initialSetup = document.getElementById('initial-setup') as HTMLElement;
         this.controls = document.getElementById('controls') as HTMLElement;
         this.startBtn = document.getElementById('start-btn') as HTMLButtonElement;
@@ -62,6 +67,7 @@ class TimerApp {
         this.settingsModal = document.getElementById('settings-modal') as HTMLElement;
         this.closeModalBtn = document.getElementById('close-modal') as HTMLButtonElement;
         this.saveSettingsBtn = document.getElementById('save-settings') as HTMLButtonElement;
+        this.timeValidationMessage = document.getElementById('time-validation-message') as HTMLElement;
         this.hoursInput = document.getElementById('hours-input') as HTMLInputElement;
         this.minutesInput = document.getElementById('minutes-input') as HTMLInputElement;
         this.secondsInput = document.getElementById('seconds-input') as HTMLInputElement;
@@ -113,6 +119,12 @@ class TimerApp {
                 } else if (document.fullscreenElement) {
                     this.exitFullscreen();
                 }
+            } else if (e.key === 'Enter' && this.state === 'idle' && !this.startBtn.disabled) {
+                const activeElement = document.activeElement;
+                if (!(activeElement instanceof HTMLButtonElement) && !this.settingsModal.classList.contains('show')) {
+                    e.preventDefault();
+                    this.start();
+                }
             } else if (e.key === 'f' || e.key === 'F') {
                 e.preventDefault();
                 this.toggleFullscreen();
@@ -147,7 +159,14 @@ class TimerApp {
         
         // 時間入力の変更を監視
         [this.hoursInput, this.minutesInput, this.secondsInput].forEach(input => {
-            input.addEventListener('change', () => this.updateDisplay());
+            input.addEventListener('input', () => {
+                this.updateDisplay();
+                this.updateTimeValidationState();
+            });
+            input.addEventListener('change', () => {
+                this.updateDisplay();
+                this.updateTimeValidationState();
+            });
         });
         
         // フォント変更の監視
@@ -157,6 +176,7 @@ class TimerApp {
         
         // タイマー表示の初期化
         this.updateDisplay();
+        this.updateTimeValidationState();
         this.updateButtonStates();
         this.checkFullscreenSupport();
         this.updateFullscreenButton();
@@ -254,25 +274,26 @@ class TimerApp {
     }
 
     private openSettings(): void {
+        this.previousFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         this.settingsModal.classList.add('show');
+        this.updateTimeValidationState();
+        requestAnimationFrame(() => this.hoursInput.focus());
     }
 
     private closeSettings(): void {
         this.settingsModal.classList.remove('show');
+        this.previousFocusedElement?.focus();
+        this.previousFocusedElement = null;
     }
 
     private start(): void {
         if (this.state === 'idle') {
             // 時間設定を取得
-            const hours = parseInt(this.hoursInput.value) || 0;
-            const minutes = parseInt(this.minutesInput.value) || 0;
-            const seconds = parseInt(this.secondsInput.value) || 0;
-            
-            this.totalMilliseconds = (hours * 3600 + minutes * 60 + seconds) * 1000;
+            this.totalMilliseconds = this.getConfiguredDurationMilliseconds();
             
             if (this.totalMilliseconds === 0) {
-                alert('時間を設定してください');
                 this.openSettings();
+                this.updateTimeValidationState();
                 return;
             }
             
@@ -382,9 +403,9 @@ class TimerApp {
         
         if (this.state === 'idle') {
             // アイドル時は設定値を表示
-            hours = parseInt(this.hoursInput.value) || 0;
-            minutes = parseInt(this.minutesInput.value) || 0;
-            seconds = parseInt(this.secondsInput.value) || 0;
+            hours = this.parseTimeInput(this.hoursInput);
+            minutes = this.parseTimeInput(this.minutesInput);
+            seconds = this.parseTimeInput(this.secondsInput);
             milliseconds = 0;
         } else {
             // 実行中は残り時間を表示
@@ -439,10 +460,14 @@ class TimerApp {
                 this.timerDisplay.innerHTML = `<span class="timer-main">${mainText}</span>`;
             }
         }
+
+        this.updateLiveRegion(hours, minutes, seconds);
     }
 
     private onTimerComplete(): void {
         this.state = 'idle';
+        this.timerLiveRegion.textContent = 'タイマーが終了しました';
+        this.lastAnnouncedTimerLabel = 'タイマーが終了しました';
         
         // Wake Lockを解放
         this.releaseWakeLock();
@@ -587,10 +612,19 @@ class TimerApp {
     }
     
     private updateButtonStates(): void {
+        const hasConfiguredDuration = this.getConfiguredDurationMilliseconds() > 0;
+
         if (this.state === 'idle') {
             // アイドル状態
-            this.startBtn.innerHTML = '▶';
-            this.startBtn.title = 'スタート';
+            this.startBtn.textContent = '▶';
+            this.startBtn.disabled = !hasConfiguredDuration;
+            if (hasConfiguredDuration) {
+                this.startBtn.title = 'スタート';
+                this.startBtn.setAttribute('aria-label', 'タイマーを開始');
+            } else {
+                this.startBtn.title = '1秒以上を設定してください';
+                this.startBtn.setAttribute('aria-label', '1秒以上を設定してください');
+            }
             
             // サウンドまたはアニメーション再生中の場合はリセットボタンを表示
             const flashOverlay = document.getElementById('flash-overlay');
@@ -602,13 +636,17 @@ class TimerApp {
             }
         } else if (this.state === 'running') {
             // 実行中: 一時停止ボタンとリセットボタンを表示
-            this.startBtn.innerHTML = '⏸';
+            this.startBtn.textContent = '⏸';
+            this.startBtn.disabled = false;
             this.startBtn.title = '一時停止';
+            this.startBtn.setAttribute('aria-label', 'タイマーを一時停止');
             this.resetBtn.classList.add('visible');
         } else if (this.state === 'paused') {
             // 一時停止中: 再開ボタンとリセットボタンを表示
-            this.startBtn.innerHTML = '▶';
+            this.startBtn.textContent = '▶';
+            this.startBtn.disabled = false;
             this.startBtn.title = '再開';
+            this.startBtn.setAttribute('aria-label', 'タイマーを再開');
             this.resetBtn.classList.add('visible');
         }
     }
@@ -669,6 +707,53 @@ class TimerApp {
             this.fullscreenBtn.title = '全画面表示';
             this.fullscreenBtn.setAttribute('aria-label', '全画面モードに切り替え');
         }
+    }
+
+    private parseTimeInput(input: HTMLInputElement): number {
+        return parseInt(input.value, 10) || 0;
+    }
+
+    private getConfiguredDurationMilliseconds(): number {
+        const hours = this.parseTimeInput(this.hoursInput);
+        const minutes = this.parseTimeInput(this.minutesInput);
+        const seconds = this.parseTimeInput(this.secondsInput);
+
+        return (hours * 3600 + minutes * 60 + seconds) * 1000;
+    }
+
+    private updateTimeValidationState(): void {
+        const hasConfiguredDuration = this.getConfiguredDurationMilliseconds() > 0;
+        const message = hasConfiguredDuration ? '' : '1秒以上を設定してください。';
+
+        this.timeValidationMessage.textContent = message;
+
+        [this.hoursInput, this.minutesInput, this.secondsInput].forEach((input) => {
+            input.setAttribute('aria-invalid', hasConfiguredDuration ? 'false' : 'true');
+        });
+
+        this.updateButtonStates();
+    }
+
+    private updateLiveRegion(hours: number, minutes: number, seconds: number): void {
+        const nextLabel = this.formatTimerAnnouncement(hours, minutes, seconds);
+        if (nextLabel === this.lastAnnouncedTimerLabel) {
+            return;
+        }
+
+        this.timerLiveRegion.textContent = nextLabel;
+        this.lastAnnouncedTimerLabel = nextLabel;
+    }
+
+    private formatTimerAnnouncement(hours: number, minutes: number, seconds: number): string {
+        if (hours > 0) {
+            return `${hours}時間 ${minutes}分 ${seconds}秒`;
+        }
+
+        if (minutes > 0) {
+            return `${minutes}分 ${seconds}秒`;
+        }
+
+        return `${seconds}秒`;
     }
     
     private checkFullscreenSupport(): void {

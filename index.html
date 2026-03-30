@@ -230,16 +230,6 @@
             display: inline-block;
         }
 
-        .brand-mark {
-            position: relative;
-            z-index: 10;
-            font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            text-transform: lowercase;
-            color: color-mix(in srgb, var(--text-color) 58%, transparent 42%);
-        }
-        
         /* 円形プログレスバー */
         .progress-ring {
             position: fixed;
@@ -315,38 +305,38 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 0.75rem;
+            gap: 0.5rem;
         }
 
         .preset-btn {
-            min-width: 4.75rem;
-            padding: 0.85rem 1.15rem;
-            border: 1px solid color-mix(in srgb, var(--primary-color) 16%, var(--border-color) 84%);
+            min-width: 0;
+            padding: 0.5rem 0.8rem;
+            border: 1px solid color-mix(in srgb, var(--text-color) 8%, transparent 92%);
             border-radius: 999px;
-            background: color-mix(in srgb, var(--bg-color) 84%, var(--primary-color) 16%);
-            color: var(--text-color);
+            background: color-mix(in srgb, var(--bg-color) 92%, var(--text-color) 8%);
+            color: color-mix(in srgb, var(--text-color) 72%, transparent 28%);
             cursor: pointer;
-            font-size: 0.98rem;
-            font-weight: 600;
-            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
         }
 
         .preset-btn:hover {
-            transform: translateY(-2px);
-            border-color: color-mix(in srgb, var(--primary-color) 40%, var(--border-color) 60%);
-            background: color-mix(in srgb, var(--bg-color) 70%, var(--primary-color) 30%);
+            border-color: color-mix(in srgb, var(--text-color) 16%, transparent 84%);
+            background: color-mix(in srgb, var(--bg-color) 88%, var(--text-color) 12%);
+            color: color-mix(in srgb, var(--text-color) 88%, transparent 12%);
         }
 
         .preset-btn.active {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: white;
+            border-color: color-mix(in srgb, var(--primary-color) 26%, transparent 74%);
+            background: color-mix(in srgb, var(--bg-color) 86%, var(--primary-color) 14%);
+            color: var(--text-color);
         }
 
         .preset-btn:disabled {
             cursor: not-allowed;
-            opacity: 0.45;
-            transform: none;
+            opacity: 0.32;
         }
         
         #timer-display.font-digital {
@@ -1020,18 +1010,13 @@
                 font-size: clamp(3.5rem, 18vw, 10rem);
             }
 
-            .brand-mark {
-                font-size: 0.76rem;
-            }
-
             .preset-list {
-                gap: 0.6rem;
+                gap: 0.45rem;
             }
 
             .preset-btn {
-                min-width: 4.2rem;
-                padding: 0.75rem 1rem;
-                font-size: 0.94rem;
+                padding: 0.45rem 0.7rem;
+                font-size: 0.82rem;
             }
             
             .timer-ms {
@@ -1263,7 +1248,6 @@
 
         <!-- タイマー表示 -->
         <h1 class="sr-only">カウントダウンタイマー</h1>
-        <p class="brand-mark" aria-hidden="true">koku</p>
         <div class="timer-container">
             <svg class="progress-ring" id="progress-ring" viewBox="0 0 200 200">
                 <circle class="progress-ring-bg" cx="100" cy="100" r="90" />

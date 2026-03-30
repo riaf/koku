@@ -420,53 +420,6 @@
             }
         }
 
-        /* コントロールボタン */
-        .controls {
-            margin-top: 3rem;
-            display: flex;
-            gap: 1rem;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.3s ease;
-        }
-
-        .controls.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .control-btn {
-            padding: 1rem 2.5rem;
-            font-size: 1.1rem;
-            border: none;
-            background-color: var(--control-bg);
-            color: var(--text-color);
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-weight: 500;
-            box-shadow: 0 2px 8px var(--shadow-color);
-        }
-
-        .control-btn:hover {
-            background-color: var(--control-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px var(--shadow-color);
-        }
-
-        .control-btn:active {
-            transform: translateY(0);
-        }
-
-        .control-btn.primary {
-            background-color: var(--primary-color);
-            color: white;
-        }
-
-        .control-btn.primary:hover {
-            background-color: var(--primary-hover);
-        }
-
         /* コントロールボタングループ */
         .control-buttons {
             position: fixed;
@@ -845,11 +798,6 @@
             transform: translateY(0);
         }
 
-        /* 非表示コントロール */
-        .controls {
-            display: none;
-        }
-
         /* フッター */
         .footer {
             position: fixed;
@@ -1112,13 +1060,6 @@
             <button class="icon-btn" id="settings-btn" title="設定" aria-label="設定を開く">⚙</button>
         </section>
     </main>
-    
-    <!-- 非表示コントロール（互換性のため） -->
-    <div class="controls" id="controls">
-        <button class="control-btn" id="pause-btn">一時停止</button>
-    </div>
-    <div class="initial-setup" id="initial-setup" style="display: none;"></div>
-
     <!-- 設定モーダル -->
     <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-content">

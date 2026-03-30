@@ -30,12 +30,8 @@ class TimerApp {
     // DOM要素
     private timerDisplay: HTMLElement;
     private timerLiveRegion: HTMLElement;
-    private initialSetup: HTMLElement;
-    private controls: HTMLElement;
     private startBtn: HTMLButtonElement;
-    private pauseBtn: HTMLButtonElement;
     private resetBtn: HTMLButtonElement;
-    private controlButtons: HTMLElement;
     private settingsBtn: HTMLButtonElement;
     private settingsModal: HTMLElement;
     private closeModalBtn: HTMLButtonElement;
@@ -57,13 +53,9 @@ class TimerApp {
         // DOM要素の取得
         this.timerDisplay = document.getElementById('timer-display') as HTMLElement;
         this.timerLiveRegion = document.getElementById('timer-live-region') as HTMLElement;
-        this.initialSetup = document.getElementById('initial-setup') as HTMLElement;
-        this.controls = document.getElementById('controls') as HTMLElement;
         this.startBtn = document.getElementById('start-btn') as HTMLButtonElement;
-        this.pauseBtn = document.getElementById('pause-btn') as HTMLButtonElement;
         this.resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
         this.settingsBtn = document.getElementById('settings-btn') as HTMLButtonElement;
-        this.controlButtons = document.querySelector('.control-buttons') as HTMLElement;
         this.settingsModal = document.getElementById('settings-modal') as HTMLElement;
         this.closeModalBtn = document.getElementById('close-modal') as HTMLButtonElement;
         this.saveSettingsBtn = document.getElementById('save-settings') as HTMLButtonElement;

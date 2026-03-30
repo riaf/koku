@@ -6,7 +6,6 @@ export interface TimerSettings {
     hours: number;
     minutes: number;
     seconds: number;
-    enableAnimation: boolean;
     soundPreset: SoundPreset;
     theme: Theme;
     fontPreset: FontPreset;
@@ -16,7 +15,6 @@ export const DEFAULT_TIMER_SETTINGS: TimerSettings = {
     hours: 0,
     minutes: 5,
     seconds: 0,
-    enableAnimation: true,
     soundPreset: 'digital',
     theme: 'system',
     fontPreset: 'monospace',
@@ -38,7 +36,6 @@ export function normalizeStoredSettings(value: unknown): TimerSettings {
         hours: normalizeTimeUnit(candidate.hours, DEFAULT_TIMER_SETTINGS.hours),
         minutes: normalizeTimeUnit(candidate.minutes, DEFAULT_TIMER_SETTINGS.minutes),
         seconds: normalizeTimeUnit(candidate.seconds, DEFAULT_TIMER_SETTINGS.seconds),
-        enableAnimation: typeof candidate.enableAnimation === 'boolean' ? candidate.enableAnimation : DEFAULT_TIMER_SETTINGS.enableAnimation,
         soundPreset: normalizeSoundPreset(candidate.soundPreset),
         theme: normalizeTheme(candidate.theme),
         fontPreset: normalizeFontPreset(candidate.fontPreset),

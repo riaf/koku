@@ -46,7 +46,6 @@ class TimerApp {
     private hoursInput: HTMLInputElement;
     private minutesInput: HTMLInputElement;
     private secondsInput: HTMLInputElement;
-    private animationCheckbox: HTMLInputElement;
     private soundSelect: HTMLSelectElement;
     private fontSelect: HTMLSelectElement;
     private presetButtons: NodeListOf<HTMLButtonElement>;
@@ -72,7 +71,6 @@ class TimerApp {
         this.hoursInput = document.getElementById('hours-input') as HTMLInputElement;
         this.minutesInput = document.getElementById('minutes-input') as HTMLInputElement;
         this.secondsInput = document.getElementById('seconds-input') as HTMLInputElement;
-        this.animationCheckbox = document.getElementById('animation-checkbox') as HTMLInputElement;
         this.soundSelect = document.getElementById('sound-select') as HTMLSelectElement;
         this.fontSelect = document.getElementById('font-select') as HTMLSelectElement;
         this.presetButtons = document.querySelectorAll('.preset-btn') as NodeListOf<HTMLButtonElement>;
@@ -202,7 +200,6 @@ class TimerApp {
         this.hoursInput.value = settings.hours.toString();
         this.minutesInput.value = settings.minutes.toString();
         this.secondsInput.value = settings.seconds.toString();
-        this.animationCheckbox.checked = settings.enableAnimation;
         this.soundSelect.value = settings.soundPreset;
         this.fontSelect.value = settings.fontPreset;
 
@@ -248,7 +245,6 @@ class TimerApp {
             hours: this.parseTimeInput(this.hoursInput),
             minutes: this.parseTimeInput(this.minutesInput),
             seconds: this.parseTimeInput(this.secondsInput),
-            enableAnimation: this.animationCheckbox.checked,
             soundPreset: this.soundSelect.value as SoundPreset,
             theme: this.getCurrentTheme(),
             fontPreset: this.fontSelect.value as FontPreset,
@@ -502,9 +498,7 @@ class TimerApp {
         this.releaseWakeLock();
         
         // アニメーション開始（リセットまで継続）
-        if (this.animationCheckbox.checked) {
-            this.startRepeatAnimation();
-        }
+        this.startRepeatAnimation();
         
         // サウンド繰り返し再生開始
         this.startRepeatSound();

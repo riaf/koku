@@ -190,16 +190,28 @@
         }
 
         .theme-btn {
-            padding: 8px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.7rem 0.95rem;
             border: none;
             background: none;
             color: var(--text-color);
             border-radius: 20px;
             cursor: pointer;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 500;
             transition: all 0.2s ease;
             opacity: 0.6;
+        }
+
+        .theme-btn-icon {
+            font-size: 0.95rem;
+            line-height: 1;
+        }
+
+        .theme-btn-label {
+            white-space: nowrap;
         }
 
         .theme-btn:hover {
@@ -942,6 +954,10 @@
                 padding: 6px 12px;
                 font-size: 0.8rem;
             }
+
+            .theme-btn-icon {
+                font-size: 0.82rem;
+            }
             
             #timer-display {
                 font-size: clamp(3.5rem, 18vw, 10rem);
@@ -1165,9 +1181,18 @@
     <main role="main">
         <!-- テーマスイッチャー -->
         <nav class="theme-switcher" role="navigation" aria-label="テーマ切り替え">
-            <button class="theme-btn" data-theme="light" aria-label="ライトモード">☀️</button>
-            <button class="theme-btn active" data-theme="system" aria-label="システム設定">⚙️</button>
-            <button class="theme-btn" data-theme="dark" aria-label="ダークモード">🌙</button>
+            <button class="theme-btn" data-theme="light" aria-label="ライトモード">
+                <span class="theme-btn-icon" aria-hidden="true">☀️</span>
+                <span class="theme-btn-label">ライト</span>
+            </button>
+            <button class="theme-btn active" data-theme="system" aria-label="自動テーマ">
+                <span class="theme-btn-icon" aria-hidden="true">◐</span>
+                <span class="theme-btn-label">自動</span>
+            </button>
+            <button class="theme-btn" data-theme="dark" aria-label="ダークモード">
+                <span class="theme-btn-icon" aria-hidden="true">🌙</span>
+                <span class="theme-btn-label">ダーク</span>
+            </button>
         </nav>
 
         <!-- タイマー表示 -->

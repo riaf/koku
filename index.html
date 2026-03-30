@@ -676,10 +676,10 @@
 
         .modal-content {
             background-color: var(--modal-bg-color);
-            padding: 2.5rem;
-            border-radius: 20px;
+            padding: 1.5rem;
+            border-radius: 18px;
             width: 90%;
-            max-width: 420px;
+            max-width: 520px;
             max-height: 90vh;
             overflow-y: auto;
             animation: slideUp 0.3s ease;
@@ -722,11 +722,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1rem;
         }
 
         .modal-title {
-            font-size: 1.4rem;
+            font-size: 1.2rem;
             font-weight: 600;
         }
 
@@ -752,30 +752,35 @@
 
         /* フォームグループ */
         .form-group {
-            margin-bottom: 2rem;
+            margin-bottom: 0;
         }
 
         .settings-section {
-            margin-bottom: 1.25rem;
-            padding: 1.2rem;
-            border-radius: 18px;
+            padding: 0.95rem;
+            border-radius: 16px;
             background-color: color-mix(in srgb, var(--control-bg) 82%, var(--bg-color) 18%);
             border: 1px solid color-mix(in srgb, var(--border-color) 88%, var(--primary-color) 12%);
         }
 
         .settings-section-header {
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.7rem;
         }
 
         .settings-section-title {
-            font-size: 1rem;
+            font-size: 0.94rem;
             font-weight: 700;
         }
 
         .form-stack {
             display: flex;
             flex-direction: column;
-            gap: 0.9rem;
+            gap: 0.75rem;
+        }
+
+        .settings-secondary-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(12rem, 1fr);
+            gap: 0.75rem;
         }
 
         .form-label {
@@ -791,7 +796,7 @@
         .time-inputs {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
+            gap: 0.75rem;
         }
 
         .time-input-group {
@@ -808,11 +813,11 @@
 
         input[type="number"] {
             width: 100%;
-            padding: 1rem;
-            font-size: 1.5rem;
+            padding: 0.8rem 0.65rem;
+            font-size: 1.25rem;
             font-weight: 500;
             border: 2px solid var(--border-color);
-            border-radius: 12px;
+            border-radius: 10px;
             background-color: var(--input-bg);
             color: var(--text-color);
             text-align: center;
@@ -841,9 +846,9 @@
 
         .time-validation-message {
             min-height: 1.25rem;
-            margin-top: 0.75rem;
+            margin-top: 0.55rem;
             color: var(--error-color);
-            font-size: 0.9rem;
+            font-size: 0.82rem;
             line-height: 1.4;
         }
 
@@ -852,10 +857,11 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 1rem;
+            padding: 0.8rem 0.85rem;
             background-color: var(--control-bg);
-            border-radius: 12px;
+            border-radius: 10px;
             transition: background-color 0.2s ease;
+            gap: 1rem;
         }
 
         .switch-group:hover {
@@ -914,11 +920,11 @@
 
         select {
             width: 100%;
-            padding: 1rem 2.5rem 1rem 1rem;
-            font-size: 1rem;
+            padding: 0.8rem 2.25rem 0.8rem 0.85rem;
+            font-size: 0.95rem;
             font-weight: 500;
             border: 2px solid var(--border-color);
-            border-radius: 12px;
+            border-radius: 10px;
             background-color: var(--input-bg);
             color: var(--text-color);
             cursor: pointer;
@@ -947,12 +953,13 @@
         /* 保存ボタン */
         .save-btn {
             width: 100%;
-            padding: 1rem;
-            font-size: 1.1rem;
+            margin-top: 0.85rem;
+            padding: 0.9rem 1rem;
+            font-size: 1rem;
             background-color: var(--primary-color);
             color: white;
             border: none;
-            border-radius: 12px;
+            border-radius: 10px;
             cursor: pointer;
             font-weight: 600;
             transition: all 0.2s ease;
@@ -1054,6 +1061,10 @@
 
             .settings-section {
                 padding: 1rem;
+            }
+
+            .settings-secondary-grid {
+                grid-template-columns: 1fr;
             }
             
             .time-inputs {
@@ -1330,52 +1341,54 @@
                 <p class="time-validation-message" id="time-validation-message" role="status" aria-live="polite"></p>
             </section>
 
-            <section class="settings-section" aria-labelledby="feedback-settings-title">
-                <header class="settings-section-header">
-                    <h3 class="settings-section-title" id="feedback-settings-title">通知</h3>
-                </header>
-                <div class="form-stack">
-                    <div class="switch-group">
-                        <label for="animation-checkbox">完了時のアニメーション</label>
-                        <label class="switch">
-                            <input type="checkbox" id="animation-checkbox" checked>
-                            <span class="switch-slider"></span>
-                        </label>
+            <div class="settings-secondary-grid">
+                <section class="settings-section" aria-labelledby="feedback-settings-title">
+                    <header class="settings-section-header">
+                        <h3 class="settings-section-title" id="feedback-settings-title">通知</h3>
+                    </header>
+                    <div class="form-stack">
+                        <div class="switch-group">
+                            <label for="animation-checkbox">完了時のアニメーション</label>
+                            <label class="switch">
+                                <input type="checkbox" id="animation-checkbox" checked>
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="sound-select">通知サウンド</label>
+                            <div class="select-wrapper">
+                                <select id="sound-select">
+                                    <option value="none">なし</option>
+                                    <option value="digital" selected>電子音</option>
+                                    <option value="bell">ベル</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="switch-group">
+                            <label for="visual-feedback-checkbox">視覚的な警告表示</label>
+                            <label class="switch">
+                                <input type="checkbox" id="visual-feedback-checkbox">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
                     </div>
+                </section>
+
+                <section class="settings-section" aria-labelledby="display-settings-title">
+                    <header class="settings-section-header">
+                        <h3 class="settings-section-title" id="display-settings-title">表示</h3>
+                    </header>
                     <div class="form-group">
-                        <label class="form-label" for="sound-select">通知サウンド</label>
+                        <label class="form-label" for="font-select">表示フォント</label>
                         <div class="select-wrapper">
-                            <select id="sound-select">
-                                <option value="none">なし</option>
-                                <option value="digital" selected>電子音</option>
-                                <option value="bell">ベル</option>
+                            <select id="font-select">
+                                <option value="monospace" selected>モノスペース</option>
+                                <option value="digital">デジタル</option>
                             </select>
                         </div>
                     </div>
-                    <div class="switch-group">
-                        <label for="visual-feedback-checkbox">視覚的な警告表示</label>
-                        <label class="switch">
-                            <input type="checkbox" id="visual-feedback-checkbox">
-                            <span class="switch-slider"></span>
-                        </label>
-                    </div>
-                </div>
-            </section>
-
-            <section class="settings-section" aria-labelledby="display-settings-title">
-                <header class="settings-section-header">
-                    <h3 class="settings-section-title" id="display-settings-title">表示</h3>
-                </header>
-                <div class="form-group">
-                    <label class="form-label" for="font-select">表示フォント</label>
-                    <div class="select-wrapper">
-                        <select id="font-select">
-                            <option value="monospace" selected>モノスペース</option>
-                            <option value="digital">デジタル</option>
-                        </select>
-                    </div>
-                </div>
-            </section>
+                </section>
+            </div>
 
             <button class="save-btn" id="save-settings" aria-label="設定を保存して閉じる">設定を保存</button>
         </div>

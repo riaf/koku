@@ -149,13 +149,22 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             transition: background-color 0.3s ease, color 0.3s ease;
             position: relative;
+            padding: 6rem 1.5rem 3rem;
+        }
+
+        main[role="main"] {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.75rem;
+            width: min(100%, 960px);
         }
         
         /* 視覚的警告の背景色 */
@@ -207,6 +216,43 @@
         .timer-container {
             position: relative;
             display: inline-block;
+        }
+
+        .hero-copy {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            background-color: color-mix(in srgb, var(--primary-color) 12%, var(--bg-color) 88%);
+            color: var(--primary-color);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-size: clamp(1.5rem, 3vw, 2.4rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .hero-description {
+            max-width: 32rem;
+            color: color-mix(in srgb, var(--text-color) 72%, transparent 28%);
+            font-size: 1rem;
+            line-height: 1.7;
         }
         
         /* 円形プログレスバー */
@@ -270,6 +316,61 @@
             contain: layout style; /* レンダリング最適化 */
             position: relative;
             z-index: 10;
+        }
+
+        .quick-presets {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .preset-label {
+            font-size: 0.86rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: color-mix(in srgb, var(--text-color) 58%, transparent 42%);
+        }
+
+        .preset-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .preset-btn {
+            min-width: 4.75rem;
+            padding: 0.85rem 1.15rem;
+            border: 1px solid color-mix(in srgb, var(--primary-color) 16%, var(--border-color) 84%);
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--bg-color) 84%, var(--primary-color) 16%);
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 0.98rem;
+            font-weight: 600;
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            transform: translateY(-2px);
+            border-color: color-mix(in srgb, var(--primary-color) 40%, var(--border-color) 60%);
+            background: color-mix(in srgb, var(--bg-color) 70%, var(--primary-color) 30%);
+        }
+
+        .preset-btn.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .preset-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.45;
+            transform: none;
         }
         
         #timer-display.font-digital {
@@ -422,12 +523,13 @@
 
         /* コントロールボタングループ */
         .control-buttons {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
             display: flex;
             gap: 1rem;
             align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+            margin-top: 0.5rem;
         }
         
         /* 共通アイコンボタンスタイル */
@@ -473,9 +575,10 @@
         .icon-btn.primary {
             background-color: var(--primary-color);
             color: white;
-            width: 4rem;
-            height: 4rem;
-            font-size: 1.8rem;
+            width: 4.75rem;
+            height: 4.75rem;
+            font-size: 2rem;
+            box-shadow: 0 12px 30px color-mix(in srgb, var(--primary-color) 34%, transparent 66%);
         }
         
         .icon-btn.primary:hover {
@@ -826,6 +929,10 @@
 
         /* レスポンシブ調整 */
         @media (max-width: 480px) {
+            body {
+                padding-top: 5.5rem;
+            }
+
             .theme-switcher {
                 top: 1rem;
                 right: 1rem;
@@ -838,6 +945,28 @@
             
             #timer-display {
                 font-size: clamp(3.5rem, 18vw, 10rem);
+            }
+
+            .hero-kicker {
+                font-size: 0.75rem;
+            }
+
+            .hero-title {
+                font-size: 1.3rem;
+            }
+
+            .hero-description {
+                font-size: 0.95rem;
+            }
+
+            .preset-list {
+                gap: 0.6rem;
+            }
+
+            .preset-btn {
+                min-width: 4.2rem;
+                padding: 0.75rem 1rem;
+                font-size: 0.94rem;
             }
             
             .timer-ms {
@@ -892,9 +1021,9 @@
             }
             
             .control-buttons {
-                bottom: 1rem;
-                right: 1rem;
                 gap: 0.75rem;
+                width: 100%;
+                flex-wrap: wrap;
             }
             
             .icon-btn {
@@ -1043,6 +1172,11 @@
 
         <!-- タイマー表示 -->
         <h1 class="sr-only">カウントダウンタイマー</h1>
+        <section class="hero-copy" aria-labelledby="hero-title">
+            <p class="hero-kicker">Focus Timer</p>
+            <h2 class="hero-title" id="hero-title">すぐ始められる、静かなカウントダウン。</h2>
+            <p class="hero-description">よく使う時間を選ぶか、設定から細かく調整してください。初回でも迷わず始められるように、よく使う時間を前面に出しています。</p>
+        </section>
         <div class="timer-container">
             <svg class="progress-ring" id="progress-ring" viewBox="0 0 200 200">
                 <circle class="progress-ring-bg" cx="100" cy="100" r="90" />
@@ -1051,13 +1185,22 @@
             <div id="timer-display" aria-hidden="true">0:00:00</div>
         </div>
         <div id="timer-live-region" class="sr-only" role="timer" aria-live="polite" aria-atomic="true">5分 0秒</div>
+        <section class="quick-presets" aria-label="時間プリセット">
+            <p class="preset-label">Quick Presets</p>
+            <div class="preset-list" role="group" aria-label="おすすめの時間">
+                <button class="preset-btn" data-hours="0" data-minutes="1" data-seconds="0">1分</button>
+                <button class="preset-btn active" data-hours="0" data-minutes="5" data-seconds="0">5分</button>
+                <button class="preset-btn" data-hours="0" data-minutes="25" data-seconds="0">25分</button>
+                <button class="preset-btn" data-hours="0" data-minutes="45" data-seconds="0">45分</button>
+            </div>
+        </section>
 
         <!-- コントロールボタングループ -->
         <section class="control-buttons" role="group" aria-label="タイマーコントロール">
-            <button class="icon-btn" id="reset-btn" title="リセット" aria-label="タイマーをリセット">↺</button>
-            <button class="icon-btn primary" id="start-btn" title="スタート" aria-label="タイマーを開始">▶</button>
-            <button class="icon-btn" id="fullscreen-btn" title="全画面表示" aria-label="全画面モードに切り替え">⛶</button>
             <button class="icon-btn" id="settings-btn" title="設定" aria-label="設定を開く">⚙</button>
+            <button class="icon-btn primary" id="start-btn" title="スタート" aria-label="タイマーを開始">▶</button>
+            <button class="icon-btn" id="reset-btn" title="リセット" aria-label="タイマーをリセット">↺</button>
+            <button class="icon-btn" id="fullscreen-btn" title="全画面表示" aria-label="全画面モードに切り替え">⛶</button>
         </section>
     </main>
     <!-- 設定モーダル -->

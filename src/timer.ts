@@ -40,6 +40,7 @@ class TimerApp {
     private animationCheckbox: HTMLInputElement;
     private soundSelect: HTMLSelectElement;
     private fontSelect: HTMLSelectElement;
+    private presetButtons: NodeListOf<HTMLButtonElement>;
     private themeButtons: NodeListOf<HTMLButtonElement>;
     private fullscreenBtn: HTMLButtonElement;
     private visualFeedbackCheckbox: HTMLInputElement;
@@ -63,6 +64,7 @@ class TimerApp {
         this.animationCheckbox = document.getElementById('animation-checkbox') as HTMLInputElement;
         this.soundSelect = document.getElementById('sound-select') as HTMLSelectElement;
         this.fontSelect = document.getElementById('font-select') as HTMLSelectElement;
+        this.presetButtons = document.querySelectorAll('.preset-btn') as NodeListOf<HTMLButtonElement>;
         this.themeButtons = document.querySelectorAll('.theme-btn') as NodeListOf<HTMLButtonElement>;
         this.fullscreenBtn = document.getElementById('fullscreen-btn') as HTMLButtonElement;
         this.visualFeedbackCheckbox = document.getElementById('visual-feedback-checkbox') as HTMLInputElement;
@@ -155,6 +157,16 @@ class TimerApp {
             input.addEventListener('change', () => {
                 this.updateDisplay();
                 this.updateTimeValidationState();
+            });
+        });
+
+        this.presetButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                if (this.state !== 'idle') {
+                    return;
+                }
+
+                this.applyPreset(button);
             });
         });
         
@@ -457,6 +469,7 @@ class TimerApp {
             }
         }
 
+        this.updatePresetButtons();
         this.updateLiveRegion(hours, minutes, seconds);
     }
 
@@ -609,6 +622,11 @@ class TimerApp {
     
     private updateButtonStates(): void {
         const hasConfiguredDuration = this.getConfiguredDurationMilliseconds() > 0;
+        const allowPresetSelection = this.state === 'idle';
+
+        this.presetButtons.forEach((button) => {
+            button.disabled = !allowPresetSelection;
+        });
 
         if (this.state === 'idle') {
             // アイドル状態
@@ -716,6 +734,23 @@ class TimerApp {
             : theme;
 
         themeColorMeta.content = THEME_COLOR_BY_MODE[resolvedTheme];
+    }
+
+    private applyPreset(button: HTMLButtonElement): void {
+        this.hoursInput.value = button.dataset.hours ?? '0';
+        this.minutesInput.value = button.dataset.minutes ?? '0';
+        this.secondsInput.value = button.dataset.seconds ?? '0';
+        this.updateDisplay();
+        this.updateTimeValidationState();
+    }
+
+    private updatePresetButtons(): void {
+        const currentPresetKey = `${this.hoursInput.value}:${this.minutesInput.value}:${this.secondsInput.value}`;
+
+        this.presetButtons.forEach((button) => {
+            const buttonPresetKey = `${button.dataset.hours ?? '0'}:${button.dataset.minutes ?? '0'}:${button.dataset.seconds ?? '0'}`;
+            button.classList.toggle('active', currentPresetKey === buttonPresetKey);
+        });
     }
 
     private parseTimeInput(input: HTMLInputElement): number {

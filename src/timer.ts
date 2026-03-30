@@ -14,6 +14,22 @@ interface TimerSettings {
     enableVisualFeedback: boolean;
 }
 
+const DEFAULT_TIMER_SETTINGS: TimerSettings = {
+    hours: 0,
+    minutes: 5,
+    seconds: 0,
+    enableAnimation: true,
+    soundPreset: 'digital',
+    theme: 'system',
+    fontPreset: 'monospace',
+    enableVisualFeedback: false,
+};
+
+const THEME_COLOR_BY_MODE = {
+    light: '#ffffff',
+    dark: '#0a0a0a',
+} as const;
+
 class TimerApp {
     private state: TimerState = 'idle';
     private totalMilliseconds: number = 0;
@@ -77,10 +93,10 @@ class TimerApp {
 
     private init(): void {
         // 設定の読み込み
-        this.loadSettings();
+        const initialSettings = this.loadSettings();
         
         // テーマの初期化
-        this.initTheme();
+        this.initTheme(initialSettings);
         
         // イベントリスナーの設定
         this.startBtn.addEventListener('click', () => {
@@ -145,7 +161,7 @@ class TimerApp {
                 this.updateThemeButtons(theme);
                 // 設定を保存
                 const settings = this.getCurrentSettings();
-                localStorage.setItem('timerSettings', JSON.stringify(settings));
+                this.persistSettings(settings);
             });
         });
         
@@ -175,26 +191,22 @@ class TimerApp {
         this.initProgressBar();
     }
 
-    private loadSettings(): void {
-        const saved = localStorage.getItem('timerSettings');
-        if (saved) {
-            const settings: TimerSettings = JSON.parse(saved);
-            this.hoursInput.value = settings.hours.toString();
-            this.minutesInput.value = settings.minutes.toString();
-            this.secondsInput.value = settings.seconds.toString();
-            this.animationCheckbox.checked = settings.enableAnimation;
-            this.soundSelect.value = settings.soundPreset;
-            this.fontSelect.value = settings.fontPreset || 'monospace';
-            this.visualFeedbackCheckbox.checked = settings.enableVisualFeedback || false;
+    private loadSettings(): TimerSettings {
+        const settings = this.readStoredSettings();
+        this.hoursInput.value = settings.hours.toString();
+        this.minutesInput.value = settings.minutes.toString();
+        this.secondsInput.value = settings.seconds.toString();
+        this.animationCheckbox.checked = settings.enableAnimation;
+        this.soundSelect.value = settings.soundPreset;
+        this.fontSelect.value = settings.fontPreset;
+        this.visualFeedbackCheckbox.checked = settings.enableVisualFeedback;
 
-            this.updateThemeButtons(settings.theme);
-            this.applyFont(settings.fontPreset || 'monospace');
-        }
+        return settings;
     }
 
     private saveSettings(): void {
         const settings = this.getCurrentSettings();
-        localStorage.setItem('timerSettings', JSON.stringify(settings));
+        this.persistSettings(settings);
         this.applyTheme(settings.theme);
         this.updateThemeButtons(settings.theme);
         this.applyFont(settings.fontPreset);
@@ -207,20 +219,10 @@ class TimerApp {
         return (activeBtn?.getAttribute('data-theme') as Theme) || 'system';
     }
 
-    private initTheme(): void {
-        const settings = localStorage.getItem('timerSettings');
-        if (settings) {
-            const parsed = JSON.parse(settings);
-            const theme = parsed.theme || 'system';
-            const font = parsed.fontPreset || 'monospace';
-            this.applyTheme(theme);
-            this.updateThemeButtons(theme);
-            this.applyFont(font);
-        } else {
-            this.applyTheme('system');
-            this.updateThemeButtons('system');
-            this.applyFont('monospace');
-        }
+    private initTheme(settings: TimerSettings): void {
+        this.applyTheme(settings.theme);
+        this.updateThemeButtons(settings.theme);
+        this.applyFont(settings.fontPreset);
     }
     
     private updateThemeButtons(activeTheme: Theme): void {
@@ -236,15 +238,79 @@ class TimerApp {
     
     private getCurrentSettings(): TimerSettings {
         return {
-            hours: parseInt(this.hoursInput.value) || 0,
-            minutes: parseInt(this.minutesInput.value) || 0,
-            seconds: parseInt(this.secondsInput.value) || 0,
+            hours: this.parseTimeInput(this.hoursInput),
+            minutes: this.parseTimeInput(this.minutesInput),
+            seconds: this.parseTimeInput(this.secondsInput),
             enableAnimation: this.animationCheckbox.checked,
             soundPreset: this.soundSelect.value as SoundPreset,
             theme: this.getCurrentTheme(),
             fontPreset: this.fontSelect.value as FontPreset,
             enableVisualFeedback: this.visualFeedbackCheckbox.checked
         };
+    }
+
+    private readStoredSettings(): TimerSettings {
+        const savedSettings = localStorage.getItem('timerSettings');
+        if (!savedSettings) {
+            return { ...DEFAULT_TIMER_SETTINGS };
+        }
+
+        try {
+            const parsed = JSON.parse(savedSettings);
+            return this.normalizeStoredSettings(parsed);
+        } catch {
+            localStorage.removeItem('timerSettings');
+            return { ...DEFAULT_TIMER_SETTINGS };
+        }
+    }
+
+    private normalizeStoredSettings(value: unknown): TimerSettings {
+        if (!value || typeof value !== 'object') {
+            return { ...DEFAULT_TIMER_SETTINGS };
+        }
+
+        const candidate = value as Partial<TimerSettings>;
+
+        return {
+            hours: this.normalizeTimeUnit(candidate.hours, DEFAULT_TIMER_SETTINGS.hours),
+            minutes: this.normalizeTimeUnit(candidate.minutes, DEFAULT_TIMER_SETTINGS.minutes),
+            seconds: this.normalizeTimeUnit(candidate.seconds, DEFAULT_TIMER_SETTINGS.seconds),
+            enableAnimation: typeof candidate.enableAnimation === 'boolean' ? candidate.enableAnimation : DEFAULT_TIMER_SETTINGS.enableAnimation,
+            soundPreset: this.normalizeSoundPreset(candidate.soundPreset),
+            theme: this.normalizeTheme(candidate.theme),
+            fontPreset: this.normalizeFontPreset(candidate.fontPreset),
+            enableVisualFeedback: typeof candidate.enableVisualFeedback === 'boolean' ? candidate.enableVisualFeedback : DEFAULT_TIMER_SETTINGS.enableVisualFeedback,
+        };
+    }
+
+    private normalizeTimeUnit(value: unknown, fallback: number): number {
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+            return fallback;
+        }
+
+        return Math.min(99, Math.max(0, Math.floor(value)));
+    }
+
+    private normalizeSoundPreset(value: unknown): SoundPreset {
+        return value === 'digital' || value === 'bell' || value === 'none'
+            ? value
+            : DEFAULT_TIMER_SETTINGS.soundPreset;
+    }
+
+    private normalizeTheme(value: unknown): Theme {
+        return value === 'light' || value === 'dark' || value === 'system'
+            ? value
+            : DEFAULT_TIMER_SETTINGS.theme;
+    }
+
+    private normalizeFontPreset(value: unknown): FontPreset {
+        return value === 'digital' || value === 'monospace'
+            ? value
+            : DEFAULT_TIMER_SETTINGS.fontPreset;
+    }
+
+    private persistSettings(settings: TimerSettings): void {
+        localStorage.setItem('timerSettings', JSON.stringify(settings));
     }
 
     private applyTheme(theme: Theme): void {
@@ -255,6 +321,8 @@ class TimerApp {
         } else {
             body.setAttribute('data-theme', theme);
         }
+
+        this.updateThemeColor(theme);
     }
     
     private applyFont(font: FontPreset): void {
@@ -699,6 +767,19 @@ class TimerApp {
             this.fullscreenBtn.title = '全画面表示';
             this.fullscreenBtn.setAttribute('aria-label', '全画面モードに切り替え');
         }
+    }
+
+    private updateThemeColor(theme: Theme): void {
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
+        if (!themeColorMeta) {
+            return;
+        }
+
+        const resolvedTheme = theme === 'system'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : theme;
+
+        themeColorMeta.content = THEME_COLOR_BY_MODE[resolvedTheme];
     }
 
     private parseTimeInput(input: HTMLInputElement): number {

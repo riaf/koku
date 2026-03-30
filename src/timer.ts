@@ -1,4 +1,9 @@
-import { formatTimerAnnouncement, getDurationMillisecondsFromParts, parseTimeInputValue } from './timerFormatting';
+import {
+    formatDurationSummary,
+    formatTimerAnnouncement,
+    getDurationMillisecondsFromParts,
+    parseTimeInputValue,
+} from './timerFormatting';
 import {
     DEFAULT_TIMER_SETTINGS,
     THEME_COLOR_BY_MODE,
@@ -23,6 +28,7 @@ class TimerApp {
     private wakeLock: WakeLockSentinel | null = null;
     private previousFocusedElement: HTMLElement | null = null;
     private lastAnnouncedTimerLabel = '';
+    private hasCompletedCycle = false;
     
     // DOM要素
     private timerDisplay: HTMLElement;
@@ -34,6 +40,10 @@ class TimerApp {
     private closeModalBtn: HTMLButtonElement;
     private saveSettingsBtn: HTMLButtonElement;
     private timeValidationMessage: HTMLElement;
+    private completionPanel: HTMLElement;
+    private completionSummary: HTMLElement;
+    private completionRestartBtn: HTMLButtonElement;
+    private completionAdjustBtn: HTMLButtonElement;
     private hoursInput: HTMLInputElement;
     private minutesInput: HTMLInputElement;
     private secondsInput: HTMLInputElement;
@@ -58,6 +68,10 @@ class TimerApp {
         this.closeModalBtn = document.getElementById('close-modal') as HTMLButtonElement;
         this.saveSettingsBtn = document.getElementById('save-settings') as HTMLButtonElement;
         this.timeValidationMessage = document.getElementById('time-validation-message') as HTMLElement;
+        this.completionPanel = document.getElementById('completion-panel') as HTMLElement;
+        this.completionSummary = document.getElementById('completion-summary') as HTMLElement;
+        this.completionRestartBtn = document.getElementById('completion-restart-btn') as HTMLButtonElement;
+        this.completionAdjustBtn = document.getElementById('completion-adjust-btn') as HTMLButtonElement;
         this.hoursInput = document.getElementById('hours-input') as HTMLInputElement;
         this.minutesInput = document.getElementById('minutes-input') as HTMLInputElement;
         this.secondsInput = document.getElementById('seconds-input') as HTMLInputElement;
@@ -94,6 +108,8 @@ class TimerApp {
         this.settingsBtn.addEventListener('click', () => this.openSettings());
         this.closeModalBtn.addEventListener('click', () => this.closeSettings());
         this.saveSettingsBtn.addEventListener('click', () => this.saveSettings());
+        this.completionRestartBtn.addEventListener('click', () => this.restartCompletedSession());
+        this.completionAdjustBtn.addEventListener('click', () => this.openSettingsAfterCompletion());
         
         // モーダルの外側クリックで閉じる
         this.settingsModal.addEventListener('click', (e) => {
@@ -178,6 +194,7 @@ class TimerApp {
         // タイマー表示の初期化
         this.updateDisplay();
         this.updateTimeValidationState();
+        this.updateCompletionState();
         this.updateButtonStates();
         this.checkFullscreenSupport();
         this.updateFullscreenButton();
@@ -199,6 +216,8 @@ class TimerApp {
 
     private saveSettings(): void {
         const settings = this.getCurrentSettings();
+        this.hasCompletedCycle = false;
+        this.updateCompletionState();
         this.persistSettings(settings);
         this.applyTheme(settings.theme);
         this.updateThemeButtons(settings.theme);
@@ -296,6 +315,9 @@ class TimerApp {
 
     private start(): void {
         if (this.state === 'idle') {
+            this.hasCompletedCycle = false;
+            this.updateCompletionState();
+
             // 時間設定を取得
             this.totalMilliseconds = this.getConfiguredDurationMilliseconds();
             
@@ -362,6 +384,7 @@ class TimerApp {
     private reset(): void {
         this.state = 'idle';
         this.remainingMilliseconds = 0;
+        this.hasCompletedCycle = false;
         
         if (this.animationId !== null) {
             cancelAnimationFrame(this.animationId);
@@ -381,9 +404,10 @@ class TimerApp {
         this.updateButtonStates();
         this.timerDisplay.classList.remove('pulse');
         this.timerDisplay.classList.remove('emphasis');
-        
+
         this.updateDisplay();
         this.updateProgressBar();
+        this.updateCompletionState();
     }
 
     private animate(): void {
@@ -475,6 +499,7 @@ class TimerApp {
 
     private onTimerComplete(): void {
         this.state = 'idle';
+        this.hasCompletedCycle = true;
         this.timerLiveRegion.textContent = 'タイマーが終了しました';
         this.lastAnnouncedTimerLabel = 'タイマーが終了しました';
         
@@ -491,6 +516,8 @@ class TimerApp {
         
         // UI更新（サウンド開始後に即座に更新）
         this.updateButtonStates();
+        this.updateCompletionState();
+        requestAnimationFrame(() => this.completionRestartBtn.focus());
     }
 
     private playSound(): void {
@@ -633,8 +660,9 @@ class TimerApp {
             this.startBtn.textContent = '▶';
             this.startBtn.disabled = !hasConfiguredDuration;
             if (hasConfiguredDuration) {
-                this.startBtn.title = 'スタート';
-                this.startBtn.setAttribute('aria-label', 'タイマーを開始');
+                const startLabel = this.hasCompletedCycle ? '同じ時間でもう一度' : 'タイマーを開始';
+                this.startBtn.title = startLabel;
+                this.startBtn.setAttribute('aria-label', startLabel);
             } else {
                 this.startBtn.title = '1秒以上を設定してください';
                 this.startBtn.setAttribute('aria-label', '1秒以上を設定してください');
@@ -663,6 +691,16 @@ class TimerApp {
             this.startBtn.setAttribute('aria-label', 'タイマーを再開');
             this.resetBtn.classList.add('visible');
         }
+    }
+
+    private restartCompletedSession(): void {
+        this.start();
+    }
+
+    private openSettingsAfterCompletion(): void {
+        this.stopRepeatSound();
+        this.stopRepeatAnimation();
+        this.openSettings();
     }
     
     private toggleFullscreen(): void {
@@ -786,6 +824,22 @@ class TimerApp {
 
         this.timerLiveRegion.textContent = nextLabel;
         this.lastAnnouncedTimerLabel = nextLabel;
+    }
+
+    private updateCompletionState(): void {
+        if (!this.hasCompletedCycle) {
+            this.completionPanel.hidden = true;
+            this.completionSummary.textContent = '';
+            return;
+        }
+
+        const hours = this.parseTimeInput(this.hoursInput);
+        const minutes = this.parseTimeInput(this.minutesInput);
+        const seconds = this.parseTimeInput(this.secondsInput);
+        const durationSummary = formatDurationSummary(hours, minutes, seconds);
+
+        this.completionSummary.textContent = `${durationSummary}のカウントダウンが終わりました。次のアクションを選べます。`;
+        this.completionPanel.hidden = false;
     }
     
     private checkFullscreenSupport(): void {

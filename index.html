@@ -156,15 +156,16 @@
             align-items: center;
             transition: background-color 0.3s ease, color 0.3s ease;
             position: relative;
-            padding: 6rem 1.5rem 3rem;
+            overflow-x: hidden;
+            padding: clamp(4.25rem, 10vh, 6rem) 1.5rem 2.25rem;
         }
 
         main[role="main"] {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 1.75rem;
-            width: min(100%, 960px);
+            gap: 1.25rem;
+            width: min(100%, 1120px);
         }
         
         /* 視覚的警告の背景色 */
@@ -227,7 +228,10 @@
         /* タイマーコンテナ */
         .timer-container {
             position: relative;
-            display: inline-block;
+            display: grid;
+            place-items: center;
+            width: min(100%, 72rem);
+            min-height: clamp(14rem, 47vh, 34rem);
         }
 
         /* 円形プログレスバー */
@@ -280,10 +284,10 @@
         /* タイマー表示 */
         #timer-display {
             font-family: 'SF Mono', Monaco, Consolas, 'Courier New', monospace;
-            font-size: clamp(5rem, 20vw, 16rem);
+            font-size: clamp(7rem, 30vw, 22rem);
             font-weight: 200;
             letter-spacing: -0.02em;
-            transition: all 0.3s ease;
+            transition: font-size 0.3s ease, color 0.3s ease, transform 0.3s ease, filter 0.3s ease, text-shadow 0.3s ease;
             line-height: 1;
             display: flex;
             align-items: baseline;
@@ -291,6 +295,18 @@
             contain: layout style; /* レンダリング最適化 */
             position: relative;
             z-index: 10;
+        }
+
+        #timer-display[data-display-scale="hours"] {
+            font-size: clamp(5rem, 18vw, 14rem);
+        }
+
+        #timer-display[data-display-scale="minutes"] {
+            font-size: clamp(7rem, 30vw, 22rem);
+        }
+
+        #timer-display[data-display-scale="seconds"] {
+            font-size: clamp(9rem, 38vw, 28rem);
         }
 
         .quick-presets {
@@ -1022,7 +1038,11 @@
         /* レスポンシブ調整 */
         @media (max-width: 480px) {
             body {
-                padding-top: 5.5rem;
+                padding: 4.75rem 1rem 1.75rem;
+            }
+
+            main[role="main"] {
+                gap: 1rem;
             }
 
             .theme-switcher {
@@ -1039,8 +1059,8 @@
                 font-size: 0.82rem;
             }
             
-            #timer-display {
-                font-size: clamp(3.5rem, 18vw, 10rem);
+            .timer-container {
+                min-height: clamp(10rem, 34vh, 18rem);
             }
 
             .preset-list {
@@ -1192,8 +1212,28 @@
         :-webkit-full-screen #timer-display,
         :-moz-full-screen #timer-display,
         :-ms-fullscreen #timer-display {
-            font-size: clamp(12rem, 40vh, 32rem);
-            transform: translateY(-2rem);
+            transform: translateY(-1rem);
+        }
+
+        :fullscreen #timer-display[data-display-scale="hours"],
+        :-webkit-full-screen #timer-display[data-display-scale="hours"],
+        :-moz-full-screen #timer-display[data-display-scale="hours"],
+        :-ms-fullscreen #timer-display[data-display-scale="hours"] {
+            font-size: clamp(9rem, 34vh, 24rem);
+        }
+
+        :fullscreen #timer-display[data-display-scale="minutes"],
+        :-webkit-full-screen #timer-display[data-display-scale="minutes"],
+        :-moz-full-screen #timer-display[data-display-scale="minutes"],
+        :-ms-fullscreen #timer-display[data-display-scale="minutes"] {
+            font-size: clamp(14rem, 48vh, 34rem);
+        }
+
+        :fullscreen #timer-display[data-display-scale="seconds"],
+        :-webkit-full-screen #timer-display[data-display-scale="seconds"],
+        :-moz-full-screen #timer-display[data-display-scale="seconds"],
+        :-ms-fullscreen #timer-display[data-display-scale="seconds"] {
+            font-size: clamp(18rem, 58vh, 42rem);
         }
         
         :fullscreen .progress-ring,
@@ -1296,7 +1336,7 @@
                 <circle class="progress-ring-bg" cx="100" cy="100" r="90" />
                 <circle class="progress-ring-bar" id="progress-bar" cx="100" cy="100" r="90" />
             </svg>
-            <div id="timer-display" aria-hidden="true">0:00:00</div>
+            <div id="timer-display" data-display-scale="minutes" aria-hidden="true">0:00:00</div>
         </div>
         <div id="timer-live-region" class="sr-only" role="timer" aria-live="polite" aria-atomic="true">5分 0秒</div>
         <section class="quick-presets" aria-label="時間プリセット">

@@ -1,4 +1,9 @@
-import { formatTimerAnnouncement, getDurationMillisecondsFromParts, parseTimeInputValue } from './timerFormatting';
+import {
+    formatTimerAnnouncement,
+    getDurationMillisecondsFromParts,
+    getTimerDisplayScale,
+    parseTimeInputValue,
+} from './timerFormatting';
 import {
     DEFAULT_TIMER_SETTINGS,
     THEME_COLOR_BY_MODE,
@@ -445,20 +450,21 @@ class TimerApp {
         let mainText = '';
         let msText = '';
         
+        const displayScale = getTimerDisplayScale(hours, minutes);
+
         // 動的にフォーマットを決定
-        if (hours > 0) {
+        if (displayScale === 'hours') {
             // 1時間以上の場合
             mainText = `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-            this.timerDisplay.style.fontSize = 'clamp(4rem, 15vw, 12rem)';
-        } else if (minutes > 0) {
+        } else if (displayScale === 'minutes') {
             // 1分以上1時間未満の場合
             mainText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-            this.timerDisplay.style.fontSize = 'clamp(5rem, 20vw, 16rem)';
         } else {
             // 1分未満の場合
             mainText = seconds.toString();
-            this.timerDisplay.style.fontSize = 'clamp(6rem, 25vw, 20rem)';
         }
+
+        this.timerDisplay.dataset.displayScale = displayScale;
         
         // ミリ秒を追加（実行中のみ）
         if (showMilliseconds && this.state !== 'idle') {

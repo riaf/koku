@@ -22,3 +22,15 @@ export function formatTimerAnnouncement(hours: number, minutes: number, seconds:
 
     return `${seconds}秒`;
 }
+
+export function getTimerDisplayScale(hours: number, minutes: number): 'hours' | 'minutes' | 'seconds' {
+    if (hours > 0) {
+        return 'hours';
+    }
+
+    if (minutes > 0) {
+        return 'minutes';
+    }
+
+    return 'seconds';
+}

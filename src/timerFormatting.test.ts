@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     formatTimerAnnouncement,
     getDurationMillisecondsFromParts,
+    getTimerDisplayScale,
     parseTimeInputValue,
 } from './timerFormatting';
 
@@ -36,5 +37,19 @@ describe('formatTimerAnnouncement', () => {
 
     it('formats second-based announcements', () => {
         expect(formatTimerAnnouncement(0, 0, 9)).toBe('9秒');
+    });
+});
+
+describe('getTimerDisplayScale', () => {
+    it('uses hour scale when at least one hour remains', () => {
+        expect(getTimerDisplayScale(1, 0)).toBe('hours');
+    });
+
+    it('uses minute scale when minutes remain without hours', () => {
+        expect(getTimerDisplayScale(0, 5)).toBe('minutes');
+    });
+
+    it('uses second scale for the final minute', () => {
+        expect(getTimerDisplayScale(0, 0)).toBe('seconds');
     });
 });

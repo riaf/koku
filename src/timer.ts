@@ -1,34 +1,15 @@
+import { formatTimerAnnouncement, getDurationMillisecondsFromParts, parseTimeInputValue } from './timerFormatting';
+import {
+    DEFAULT_TIMER_SETTINGS,
+    THEME_COLOR_BY_MODE,
+    normalizeStoredSettings,
+    type FontPreset,
+    type SoundPreset,
+    type Theme,
+    type TimerSettings,
+} from './timerSettings';
+
 type TimerState = 'idle' | 'running' | 'paused';
-type Theme = 'system' | 'light' | 'dark';
-type SoundPreset = 'none' | 'digital' | 'bell';
-type FontPreset = 'monospace' | 'digital';
-
-interface TimerSettings {
-    hours: number;
-    minutes: number;
-    seconds: number;
-    enableAnimation: boolean;
-    soundPreset: SoundPreset;
-    theme: Theme;
-    fontPreset: FontPreset;
-    enableVisualFeedback: boolean;
-}
-
-const DEFAULT_TIMER_SETTINGS: TimerSettings = {
-    hours: 0,
-    minutes: 5,
-    seconds: 0,
-    enableAnimation: true,
-    soundPreset: 'digital',
-    theme: 'system',
-    fontPreset: 'monospace',
-    enableVisualFeedback: false,
-};
-
-const THEME_COLOR_BY_MODE = {
-    light: '#ffffff',
-    dark: '#0a0a0a',
-} as const;
 
 class TimerApp {
     private state: TimerState = 'idle';
@@ -257,56 +238,11 @@ class TimerApp {
 
         try {
             const parsed = JSON.parse(savedSettings);
-            return this.normalizeStoredSettings(parsed);
+            return normalizeStoredSettings(parsed);
         } catch {
             localStorage.removeItem('timerSettings');
             return { ...DEFAULT_TIMER_SETTINGS };
         }
-    }
-
-    private normalizeStoredSettings(value: unknown): TimerSettings {
-        if (!value || typeof value !== 'object') {
-            return { ...DEFAULT_TIMER_SETTINGS };
-        }
-
-        const candidate = value as Partial<TimerSettings>;
-
-        return {
-            hours: this.normalizeTimeUnit(candidate.hours, DEFAULT_TIMER_SETTINGS.hours),
-            minutes: this.normalizeTimeUnit(candidate.minutes, DEFAULT_TIMER_SETTINGS.minutes),
-            seconds: this.normalizeTimeUnit(candidate.seconds, DEFAULT_TIMER_SETTINGS.seconds),
-            enableAnimation: typeof candidate.enableAnimation === 'boolean' ? candidate.enableAnimation : DEFAULT_TIMER_SETTINGS.enableAnimation,
-            soundPreset: this.normalizeSoundPreset(candidate.soundPreset),
-            theme: this.normalizeTheme(candidate.theme),
-            fontPreset: this.normalizeFontPreset(candidate.fontPreset),
-            enableVisualFeedback: typeof candidate.enableVisualFeedback === 'boolean' ? candidate.enableVisualFeedback : DEFAULT_TIMER_SETTINGS.enableVisualFeedback,
-        };
-    }
-
-    private normalizeTimeUnit(value: unknown, fallback: number): number {
-        if (typeof value !== 'number' || !Number.isFinite(value)) {
-            return fallback;
-        }
-
-        return Math.min(99, Math.max(0, Math.floor(value)));
-    }
-
-    private normalizeSoundPreset(value: unknown): SoundPreset {
-        return value === 'digital' || value === 'bell' || value === 'none'
-            ? value
-            : DEFAULT_TIMER_SETTINGS.soundPreset;
-    }
-
-    private normalizeTheme(value: unknown): Theme {
-        return value === 'light' || value === 'dark' || value === 'system'
-            ? value
-            : DEFAULT_TIMER_SETTINGS.theme;
-    }
-
-    private normalizeFontPreset(value: unknown): FontPreset {
-        return value === 'digital' || value === 'monospace'
-            ? value
-            : DEFAULT_TIMER_SETTINGS.fontPreset;
     }
 
     private persistSettings(settings: TimerSettings): void {
@@ -783,7 +719,7 @@ class TimerApp {
     }
 
     private parseTimeInput(input: HTMLInputElement): number {
-        return parseInt(input.value, 10) || 0;
+        return parseTimeInputValue(input.value);
     }
 
     private getConfiguredDurationMilliseconds(): number {
@@ -791,7 +727,7 @@ class TimerApp {
         const minutes = this.parseTimeInput(this.minutesInput);
         const seconds = this.parseTimeInput(this.secondsInput);
 
-        return (hours * 3600 + minutes * 60 + seconds) * 1000;
+        return getDurationMillisecondsFromParts(hours, minutes, seconds);
     }
 
     private updateTimeValidationState(): void {
@@ -808,25 +744,13 @@ class TimerApp {
     }
 
     private updateLiveRegion(hours: number, minutes: number, seconds: number): void {
-        const nextLabel = this.formatTimerAnnouncement(hours, minutes, seconds);
+        const nextLabel = formatTimerAnnouncement(hours, minutes, seconds);
         if (nextLabel === this.lastAnnouncedTimerLabel) {
             return;
         }
 
         this.timerLiveRegion.textContent = nextLabel;
         this.lastAnnouncedTimerLabel = nextLabel;
-    }
-
-    private formatTimerAnnouncement(hours: number, minutes: number, seconds: number): string {
-        if (hours > 0) {
-            return `${hours}時間 ${minutes}分 ${seconds}秒`;
-        }
-
-        if (minutes > 0) {
-            return `${minutes}分 ${seconds}秒`;
-        }
-
-        return `${seconds}秒`;
     }
     
     private checkFullscreenSupport(): void {

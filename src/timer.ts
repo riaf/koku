@@ -52,7 +52,6 @@ class TimerApp {
     private presetButtons: NodeListOf<HTMLButtonElement>;
     private themeButtons: NodeListOf<HTMLButtonElement>;
     private fullscreenBtn: HTMLButtonElement;
-    private visualFeedbackCheckbox: HTMLInputElement;
     private progressIndicator: HTMLElement;
     private progressBar: HTMLElement;
 
@@ -79,7 +78,6 @@ class TimerApp {
         this.presetButtons = document.querySelectorAll('.preset-btn') as NodeListOf<HTMLButtonElement>;
         this.themeButtons = document.querySelectorAll('.theme-btn') as NodeListOf<HTMLButtonElement>;
         this.fullscreenBtn = document.getElementById('fullscreen-btn') as HTMLButtonElement;
-        this.visualFeedbackCheckbox = document.getElementById('visual-feedback-checkbox') as HTMLInputElement;
         this.progressIndicator = document.getElementById('presentation-progress') as HTMLElement;
         this.progressBar = document.getElementById('progress-bar') as HTMLElement;
 
@@ -207,7 +205,6 @@ class TimerApp {
         this.animationCheckbox.checked = settings.enableAnimation;
         this.soundSelect.value = settings.soundPreset;
         this.fontSelect.value = settings.fontPreset;
-        this.visualFeedbackCheckbox.checked = settings.enableVisualFeedback;
 
         return settings;
     }
@@ -255,7 +252,6 @@ class TimerApp {
             soundPreset: this.soundSelect.value as SoundPreset,
             theme: this.getCurrentTheme(),
             fontPreset: this.fontSelect.value as FontPreset,
-            enableVisualFeedback: this.visualFeedbackCheckbox.checked
         };
     }
 
@@ -862,10 +858,7 @@ class TimerApp {
     }
     
     private updateProgressBar(): void {
-        const settings = this.getCurrentSettings();
-        
-        // 視覚効果が無効な場合は非表示
-        if (!settings.enableVisualFeedback || this.state === 'idle') {
+        if (this.state === 'idle') {
             this.progressIndicator.classList.remove('visible', 'warning', 'danger');
             this.progressBar.classList.remove('warning', 'danger');
             document.body.classList.remove('visual-warning', 'visual-danger');

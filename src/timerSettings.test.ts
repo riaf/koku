@@ -18,7 +18,6 @@ describe('normalizeStoredSettings', () => {
                 soundPreset: 'bell',
                 theme: 'dark',
                 fontPreset: 'digital',
-                enableVisualFeedback: true,
             }),
         ).toEqual({
             hours: 99,
@@ -28,7 +27,6 @@ describe('normalizeStoredSettings', () => {
             soundPreset: 'bell',
             theme: 'dark',
             fontPreset: 'digital',
-            enableVisualFeedback: true,
         });
     });
 

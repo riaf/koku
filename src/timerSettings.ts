@@ -10,7 +10,6 @@ export interface TimerSettings {
     soundPreset: SoundPreset;
     theme: Theme;
     fontPreset: FontPreset;
-    enableVisualFeedback: boolean;
 }
 
 export const DEFAULT_TIMER_SETTINGS: TimerSettings = {
@@ -21,7 +20,6 @@ export const DEFAULT_TIMER_SETTINGS: TimerSettings = {
     soundPreset: 'digital',
     theme: 'system',
     fontPreset: 'monospace',
-    enableVisualFeedback: false,
 };
 
 export const THEME_COLOR_BY_MODE = {
@@ -44,7 +42,6 @@ export function normalizeStoredSettings(value: unknown): TimerSettings {
         soundPreset: normalizeSoundPreset(candidate.soundPreset),
         theme: normalizeTheme(candidate.theme),
         fontPreset: normalizeFontPreset(candidate.fontPreset),
-        enableVisualFeedback: typeof candidate.enableVisualFeedback === 'boolean' ? candidate.enableVisualFeedback : DEFAULT_TIMER_SETTINGS.enableVisualFeedback,
     };
 }
 

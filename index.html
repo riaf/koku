@@ -771,13 +771,34 @@
         .modal-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             margin-bottom: 2rem;
+        }
+
+        .modal-heading {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .modal-kicker {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--primary-color);
         }
 
         .modal-title {
             font-size: 1.75rem;
             font-weight: 600;
+        }
+
+        .modal-description {
+            color: color-mix(in srgb, var(--text-color) 68%, transparent 32%);
+            font-size: 0.96rem;
+            line-height: 1.6;
+            max-width: 20rem;
         }
 
         .close-btn {
@@ -803,6 +824,46 @@
         /* フォームグループ */
         .form-group {
             margin-bottom: 2rem;
+        }
+
+        .settings-section {
+            margin-bottom: 1.25rem;
+            padding: 1.2rem;
+            border-radius: 18px;
+            background-color: color-mix(in srgb, var(--control-bg) 82%, var(--bg-color) 18%);
+            border: 1px solid color-mix(in srgb, var(--border-color) 88%, var(--primary-color) 12%);
+        }
+
+        .settings-section-header {
+            margin-bottom: 1rem;
+        }
+
+        .settings-section-kicker {
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--primary-color);
+            margin-bottom: 0.35rem;
+        }
+
+        .settings-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+        }
+
+        .settings-section-description {
+            color: color-mix(in srgb, var(--text-color) 68%, transparent 32%);
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
         }
 
         .form-label {
@@ -1087,9 +1148,17 @@
             .modal-title {
                 font-size: 1.5rem;
             }
+
+            .modal-description {
+                font-size: 0.9rem;
+            }
             
             .form-label {
                 font-size: 0.85rem;
+            }
+
+            .settings-section {
+                padding: 1rem;
             }
             
             .time-inputs {
@@ -1337,13 +1406,20 @@
     <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-content">
             <header class="modal-header">
-                <h2 class="modal-title" id="modal-title">タイマー設定</h2>
+                <div class="modal-heading">
+                    <p class="modal-kicker">Timer Setup</p>
+                    <h2 class="modal-title" id="modal-title">タイマー設定</h2>
+                    <p class="modal-description" id="settings-summary">5分のタイマーを調整できます。</p>
+                </div>
                 <button class="close-btn" id="close-modal" aria-label="設定を閉じる">×</button>
             </header>
 
-            <!-- 時間設定 -->
-            <div class="form-group">
-                <label class="form-label">時間設定</label>
+            <section class="settings-section" aria-labelledby="time-settings-title">
+                <header class="settings-section-header">
+                    <p class="settings-section-kicker">Duration</p>
+                    <h3 class="settings-section-title" id="time-settings-title">時間</h3>
+                    <p class="settings-section-description">開始前に最初に触る設定です。作業時間だけを素早く調整できるように、入力欄を先頭にまとめています。</p>
+                </header>
                 <div class="time-inputs">
                     <div class="time-input-group">
                         <div class="time-input-wrapper">
@@ -1365,52 +1441,58 @@
                     </div>
                 </div>
                 <p class="time-validation-message" id="time-validation-message" role="status" aria-live="polite"></p>
-            </div>
+            </section>
 
-            <!-- アニメーション設定 -->
-            <div class="form-group">
-                <div class="switch-group">
-                    <label for="animation-checkbox">完了時のアニメーション</label>
-                    <label class="switch">
-                        <input type="checkbox" id="animation-checkbox" checked>
-                        <span class="switch-slider"></span>
-                    </label>
+            <section class="settings-section" aria-labelledby="feedback-settings-title">
+                <header class="settings-section-header">
+                    <p class="settings-section-kicker">Feedback</p>
+                    <h3 class="settings-section-title" id="feedback-settings-title">完了時の通知</h3>
+                    <p class="settings-section-description">終了に気づきやすくするための設定です。音・アニメーション・警告表示をまとめて調整できます。</p>
+                </header>
+                <div class="form-stack">
+                    <div class="switch-group">
+                        <label for="animation-checkbox">完了時のアニメーション</label>
+                        <label class="switch">
+                            <input type="checkbox" id="animation-checkbox" checked>
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sound-select">通知サウンド</label>
+                        <div class="select-wrapper">
+                            <select id="sound-select">
+                                <option value="none">なし</option>
+                                <option value="digital" selected>電子音</option>
+                                <option value="bell">ベル</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="switch-group">
+                        <label for="visual-feedback-checkbox">視覚的な警告表示</label>
+                        <label class="switch">
+                            <input type="checkbox" id="visual-feedback-checkbox">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- サウンド設定 -->
-            <div class="form-group">
-                <label class="form-label" for="sound-select">通知サウンド</label>
-                <div class="select-wrapper">
-                    <select id="sound-select">
-                        <option value="none">なし</option>
-                        <option value="digital" selected>電子音</option>
-                        <option value="bell">ベル</option>
-                    </select>
+            <section class="settings-section" aria-labelledby="display-settings-title">
+                <header class="settings-section-header">
+                    <p class="settings-section-kicker">Display</p>
+                    <h3 class="settings-section-title" id="display-settings-title">表示</h3>
+                    <p class="settings-section-description">数字の見え方だけを切り替えます。テーマは画面右上から、いつでも独立して変更できます。</p>
+                </header>
+                <div class="form-group">
+                    <label class="form-label" for="font-select">表示フォント</label>
+                    <div class="select-wrapper">
+                        <select id="font-select">
+                            <option value="monospace" selected>モノスペース</option>
+                            <option value="digital">デジタル</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
-
-            <!-- フォント設定 -->
-            <div class="form-group">
-                <label class="form-label" for="font-select">表示フォント</label>
-                <div class="select-wrapper">
-                    <select id="font-select">
-                        <option value="monospace" selected>モノスペース</option>
-                        <option value="digital">デジタル</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- 視覚効果設定 -->
-            <div class="form-group">
-                <div class="switch-group">
-                    <label for="visual-feedback-checkbox">視覚的な警告表示</label>
-                    <label class="switch">
-                        <input type="checkbox" id="visual-feedback-checkbox">
-                        <span class="switch-slider"></span>
-                    </label>
-                </div>
-            </div>
+            </section>
 
             <button class="save-btn" id="save-settings" aria-label="設定を保存して閉じる">設定を保存</button>
         </div>

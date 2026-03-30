@@ -40,6 +40,7 @@ class TimerApp {
     private closeModalBtn: HTMLButtonElement;
     private saveSettingsBtn: HTMLButtonElement;
     private timeValidationMessage: HTMLElement;
+    private settingsSummary: HTMLElement;
     private completionPanel: HTMLElement;
     private completionSummary: HTMLElement;
     private completionRestartBtn: HTMLButtonElement;
@@ -68,6 +69,7 @@ class TimerApp {
         this.closeModalBtn = document.getElementById('close-modal') as HTMLButtonElement;
         this.saveSettingsBtn = document.getElementById('save-settings') as HTMLButtonElement;
         this.timeValidationMessage = document.getElementById('time-validation-message') as HTMLElement;
+        this.settingsSummary = document.getElementById('settings-summary') as HTMLElement;
         this.completionPanel = document.getElementById('completion-panel') as HTMLElement;
         this.completionSummary = document.getElementById('completion-summary') as HTMLElement;
         this.completionRestartBtn = document.getElementById('completion-restart-btn') as HTMLButtonElement;
@@ -169,10 +171,12 @@ class TimerApp {
             input.addEventListener('input', () => {
                 this.updateDisplay();
                 this.updateTimeValidationState();
+                this.updateSettingsSummary();
             });
             input.addEventListener('change', () => {
                 this.updateDisplay();
                 this.updateTimeValidationState();
+                this.updateSettingsSummary();
             });
         });
 
@@ -194,6 +198,7 @@ class TimerApp {
         // タイマー表示の初期化
         this.updateDisplay();
         this.updateTimeValidationState();
+        this.updateSettingsSummary();
         this.updateCompletionState();
         this.updateButtonStates();
         this.checkFullscreenSupport();
@@ -304,6 +309,7 @@ class TimerApp {
         this.previousFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         this.settingsModal.classList.add('show');
         this.updateTimeValidationState();
+        this.updateSettingsSummary();
         requestAnimationFrame(() => this.hoursInput.focus());
     }
 
@@ -780,6 +786,7 @@ class TimerApp {
         this.secondsInput.value = button.dataset.seconds ?? '0';
         this.updateDisplay();
         this.updateTimeValidationState();
+        this.updateSettingsSummary();
     }
 
     private updatePresetButtons(): void {
@@ -840,6 +847,21 @@ class TimerApp {
 
         this.completionSummary.textContent = `${durationSummary}のカウントダウンが終わりました。次のアクションを選べます。`;
         this.completionPanel.hidden = false;
+    }
+
+    private updateSettingsSummary(): void {
+        const hours = this.parseTimeInput(this.hoursInput);
+        const minutes = this.parseTimeInput(this.minutesInput);
+        const seconds = this.parseTimeInput(this.secondsInput);
+        const hasConfiguredDuration = getDurationMillisecondsFromParts(hours, minutes, seconds) > 0;
+
+        if (!hasConfiguredDuration) {
+            this.settingsSummary.textContent = '時間を設定すると、ここにセッションの要約が表示されます。';
+            return;
+        }
+
+        const durationSummary = formatDurationSummary(hours, minutes, seconds);
+        this.settingsSummary.textContent = `${durationSummary}のタイマーを調整できます。通知と表示は下でまとめて変更できます。`;
     }
     
     private checkFullscreenSupport(): void {

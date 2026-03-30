@@ -160,21 +160,50 @@
             padding: clamp(4.25rem, 10vh, 6rem) 1.5rem 2.25rem;
         }
 
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -20vh;
+            pointer-events: none;
+            opacity: 0;
+            background:
+                radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--primary-color) 14%, transparent 86%) 0%, transparent 42%),
+                radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--bg-color) 90%, transparent 10%) 0%, transparent 72%);
+            transition: opacity 0.35s ease, background 0.35s ease, filter 0.35s ease;
+            z-index: 0;
+        }
+
         main[role="main"] {
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 1.25rem;
             width: min(100%, 1120px);
+            position: relative;
+            z-index: 1;
         }
         
-        /* 視覚的警告の背景色 */
         body.visual-warning {
-            background-color: color-mix(in srgb, var(--bg-color) 70%, #f59e0b 30%);
+            background-color: var(--bg-color);
         }
-        
+
+        body.visual-warning::before {
+            opacity: 0.9;
+            background:
+                radial-gradient(circle at 50% 48%, color-mix(in srgb, #f59e0b 26%, transparent 74%) 0%, color-mix(in srgb, #f59e0b 12%, transparent 88%) 28%, transparent 58%),
+                radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--bg-color) 85%, #f59e0b 15%) 0%, transparent 74%);
+        }
+
         body.visual-danger {
-            background-color: color-mix(in srgb, var(--bg-color) 70%, #ef4444 30%);
+            background-color: var(--bg-color);
+        }
+
+        body.visual-danger::before {
+            opacity: 1;
+            background:
+                radial-gradient(circle at 50% 48%, color-mix(in srgb, #ef4444 34%, transparent 66%) 0%, color-mix(in srgb, #ef4444 16%, transparent 84%) 30%, transparent 60%),
+                radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--bg-color) 82%, #ef4444 18%) 0%, transparent 76%);
+            filter: saturate(1.08);
         }
 
         /* テーマスイッチャー */
@@ -244,7 +273,7 @@
             height: min(95vw, 95vh);
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.3s ease, filter 0.3s ease;
             z-index: 0;
         }
         
@@ -274,11 +303,13 @@
         .progress-ring-bar.warning {
             stroke: #f59e0b;
             opacity: 0.6;
+            filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.28));
         }
         
         .progress-ring-bar.danger {
             stroke: #ef4444;
             opacity: 0.8;
+            filter: drop-shadow(0 0 24px rgba(239, 68, 68, 0.4));
         }
         
         /* タイマー表示 */
@@ -428,16 +459,24 @@
         /* 視覚的警告時のタイマー色 */
         #timer-display.visual-warning {
             color: #f59e0b;
+            text-shadow: 0 0 1.5rem rgba(245, 158, 11, 0.24);
         }
         
         #timer-display.visual-danger {
             color: #ef4444;
-            animation: danger-pulse 1s ease-in-out infinite;
+            text-shadow: 0 0 2rem rgba(239, 68, 68, 0.34);
+            animation: danger-pulse 1.15s ease-in-out infinite;
         }
         
         @keyframes danger-pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
+            0%, 100% {
+                transform: scale(1);
+                text-shadow: 0 0 1.4rem rgba(239, 68, 68, 0.22);
+            }
+            50% {
+                transform: scale(1.018);
+                text-shadow: 0 0 2.8rem rgba(239, 68, 68, 0.42);
+            }
         }
 
         @keyframes pulse {
@@ -1166,6 +1205,18 @@
                 width: 3.5rem;
                 height: 3.5rem;
                 font-size: 1.5rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body::before,
+            .progress-ring,
+            #timer-display {
+                transition: none;
+            }
+
+            #timer-display.visual-danger {
+                animation: none;
             }
         }
         

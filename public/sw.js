@@ -1,4 +1,5 @@
-const CACHE_NAME = 'koku-runtime-v2';
+const CACHE_NAME = 'koku-runtime-v3';
+const CACHEABLE_DESTINATIONS = new Set(['script', 'style', 'image', 'font', 'manifest']);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
@@ -25,6 +26,10 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  if (request.mode === 'navigate' || !CACHEABLE_DESTINATIONS.has(request.destination)) {
     return;
   }
 

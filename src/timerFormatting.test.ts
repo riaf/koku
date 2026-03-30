@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    formatDurationSummary,
     formatTimerAnnouncement,
     getDurationMillisecondsFromParts,
     parseTimeInputValue,
@@ -37,17 +36,5 @@ describe('formatTimerAnnouncement', () => {
 
     it('formats second-based announcements', () => {
         expect(formatTimerAnnouncement(0, 0, 9)).toBe('9秒');
-    });
-});
-
-describe('formatDurationSummary', () => {
-    it('omits empty hour and minute segments', () => {
-        expect(formatDurationSummary(0, 25, 0)).toBe('25分');
-        expect(formatDurationSummary(0, 0, 45)).toBe('45秒');
-    });
-
-    it('keeps all meaningful segments for longer sessions', () => {
-        expect(formatDurationSummary(1, 5, 0)).toBe('1時間5分');
-        expect(formatDurationSummary(1, 0, 30)).toBe('1時間30秒');
     });
 });

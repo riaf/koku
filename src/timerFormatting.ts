@@ -22,21 +22,3 @@ export function formatTimerAnnouncement(hours: number, minutes: number, seconds:
 
     return `${seconds}秒`;
 }
-
-export function formatDurationSummary(hours: number, minutes: number, seconds: number): string {
-    const segments: string[] = [];
-
-    if (hours > 0) {
-        segments.push(`${hours}時間`);
-    }
-
-    if (minutes > 0) {
-        segments.push(`${minutes}分`);
-    }
-
-    if (seconds > 0 || segments.length === 0) {
-        segments.push(`${seconds}秒`);
-    }
-
-    return segments.join('');
-}
